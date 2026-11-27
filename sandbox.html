@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NACHTWACHT — zandbak</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="dbg"></div>
+  <div id="caption">
+    <div class="title">NACHTWACHT <span>zandbak</span></div>
+    <div class="where">De kade · Dex tegen oefenpoppen</div>
+    <div class="fps" id="fps"></div>
+  </div>
+  <div id="combo" class="combo" hidden></div>
+  <div id="help" class="help">
+    <table>
+      <tr><th colspan="2">Vechten</th></tr>
+      <tr><td>W A S D</td><td>lopen · 2× tikken = rennen</td></tr>
+      <tr><td>J</td><td>slaan · A A A A is de combo</td></tr>
+      <tr><td>→ + J</td><td>op de 3e klap: lanceren</td></tr>
+      <tr><td>← + J</td><td>achterwaartse elleboog</td></tr>
+      <tr><td>rennen + J</td><td>dash</td></tr>
+      <tr><td>K</td><td>springen · K dan J: trap · ↓ + J: duik</td></tr>
+      <tr><td colspan="2" class="alt">ook: pijltjes, . slaan, / springen, of een gamepad</td></tr>
+      <tr><th colspan="2">Zandbak</th></tr>
+      <tr><td>1</td><td>nog een oefenpop</td></tr>
+      <tr><td>2</td><td>poppen: <b id="mode"></b></td></tr>
+      <tr><td>3</td><td>opnieuw</td></tr>
+      <tr><td>B</td><td>hitboxen: <b id="boxes"></b></td></tr>
+      <tr><td>P · N</td><td>pauze · één frame</td></tr>
+      <tr><td>8 9 0</td><td>snelheid: <b id="speed"></b></td></tr>
+      <tr><td>M · H</td><td>geluid · deze hulp</td></tr>
+    </table>
+  </div>
+  <script type="module" src="src/sandbox.js"></script>
+</body>
+</html>

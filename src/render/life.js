@@ -776,6 +776,87 @@ export class Soundscape {
     }
   }
 
+  // --- the fight ---------------------------------------------------------------------
+  // First pass of #16: enough to hear the difference between a jab, a
+  // finisher and a body landing on wet stones.
+
+  /** A short burst of filtered noise: the building block of every impact. */
+  noiseHit(t, { freq = 1200, q = 0.8, type = 'bandpass', gain = 0.2, decay = 0.12, pan = 0 } = {}) {
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    src.connect(f).connect(g).connect(p).connect(this.master);
+    src.start(t, Math.random() * 3);
+    src.stop(t + decay + 0.02);
+  }
+
+  /** The swish of an arm or a leg going through the air. */
+  swing(power = 1, pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.6;
+    f.frequency.setValueAtTime(600 + power * 200, t);
+    f.frequency.exponentialRampToValueAtTime(2400 + power * 400, t + 0.09);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05 + power * 0.025, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.14);
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    src.connect(f).connect(g).connect(p).connect(this.master);
+    src.start(t, Math.random() * 3);
+    src.stop(t + 0.16);
+  }
+
+  /** A blow landing: a thump, a slap, a crack on the heavy ones, and the wet. */
+  hit(power = 1, pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime;
+    // The thump: a sine dropping fast.
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(140 + power * 20, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.22 + power * 0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.16 + power * 0.04);
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    o.connect(g).connect(p).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.3);
+    // The slap of the contact.
+    this.noiseHit(t, { freq: 1800, q: 0.7, gain: 0.16 + power * 0.05, decay: 0.05, pan });
+    // A crack on the heavy ones.
+    if (power >= 3) this.noiseHit(t + 0.005, { freq: 3800, q: 1.2, gain: 0.14, decay: 0.09, pan });
+    // Everybody is soaked: a wet splat under it all.
+    this.noiseHit(t + 0.01, { freq: 900, q: 2.5, gain: 0.05 + power * 0.03, decay: 0.18, pan });
+  }
+
+  /** Feet coming down, or a whole body. */
+  thud(heavy = false, pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime;
+    this.noiseHit(t, { type: 'lowpass', freq: heavy ? 380 : 260, q: 0.7, gain: heavy ? 0.35 : 0.12, decay: heavy ? 0.22 : 0.08, pan });
+    // Puddles.
+    this.noiseHit(t + 0.01, { freq: 1500, q: 1.5, gain: heavy ? 0.1 : 0.04, decay: heavy ? 0.3 : 0.12, pan });
+  }
+
   setMuted(m) {
     this.muted = m;
     if (this.master) this.master.gain.value = m ? 0 : 0.9;

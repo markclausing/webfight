@@ -44,8 +44,34 @@ export function step(s, masks = []) {
     const mask = f.seat >= 0 ? maskOf(masks, f.seat) : dummyMask(s, f);
     update(s, stage, f, mask);
   }
+  separate(s, stage);
   resolveHits(s);
   moveView(s, stage);
+}
+
+/**
+ * Bodies take up room: two fighters standing in the same place push apart,
+ * so a crowd stays a crowd and nobody fights from inside somebody else.
+ */
+function separate(s, stage) {
+  const fs = s.fighters;
+  for (let i = 0; i < fs.length; i++) {
+    const a = fs[i];
+    if (a.act === 'down' || a.act === 'air' || a.y > 0) continue;
+    for (let j = i + 1; j < fs.length; j++) {
+      const b = fs[j];
+      if (b.act === 'down' || b.act === 'air' || b.y > 0) continue;
+      if (Math.abs(a.z - b.z) > m(0.3)) continue;
+      const room = idiv((KINDS[a.kind].width + KINDS[b.kind].width) * 8, 10);
+      const dx = b.x - a.x;
+      const overlap = room - Math.abs(dx);
+      if (overlap <= 0) continue;
+      const dir = dx > 0 ? 1 : dx < 0 ? -1 : (a.id < b.id ? 1 : -1);
+      const push = idiv(overlap, 2) + 1;
+      a.x = clampI(a.x - dir * push, stage.x0, stage.x1);
+      b.x = clampI(b.x + dir * push, stage.x0, stage.x1);
+    }
+  }
 }
 
 // --- one fighter ---------------------------------------------------------------------

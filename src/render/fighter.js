@@ -112,6 +112,8 @@ export function figureMaterial(lamps, { wet = 0, dryAbove = 99 } = {}) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true });
   m.userData.wet = { value: wet };
   m.userData.dryAbove = { value: dryAbove };
+  // White for a frame or two when hit: set by the game, faded by the game.
+  m.userData.flash = { value: 0 };
   return withLamps(m, lamps, (shader) => {
     shader.uniforms.uRim = { value: new THREE.Color(0.5, 0.64, 1.0) };
     shader.uniforms.uKeyDir = FIGURE_KEY.dir;
@@ -119,6 +121,7 @@ export function figureMaterial(lamps, { wet = 0, dryAbove = 99 } = {}) {
     shader.uniforms.uWet = m.userData.wet;
     shader.uniforms.uDryAbove = m.userData.dryAbove;
     shader.uniforms.uTime = FIGURE_TIME;
+    shader.uniforms.uFlash = m.userData.flash;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aMat;\nattribute vec3 aRest;\nvarying vec2 vMat;\nvarying vec3 vRest;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat;\nvRest = aRest;');
@@ -132,6 +135,7 @@ export function figureMaterial(lamps, { wet = 0, dryAbove = 99 } = {}) {
         uniform float uWet;
         uniform float uDryAbove;
         uniform float uTime;
+        uniform float uFlash;
         float gWet = 0.0;`)
       .replace('#include <gradientmap_pars_fragment>', `
         float gBrush = 0.0;
@@ -194,6 +198,7 @@ export function figureMaterial(lamps, { wet = 0, dryAbove = 99 } = {}) {
             float bead = step(0.9, vnoise(vRest.xz * 170.0 + vRest.y * 120.0)) * smoothstep(0.25, 0.75, n.y);
             totalEmissiveRadiance += (lampLight * 1.2 + vec3(0.035)) * (riv * 0.38 + bead * 0.22) * gWet;
           }
+          totalEmissiveRadiance += vec3(1.0, 0.95, 0.9) * uFlash * 0.9;
         }`);
   });
 }

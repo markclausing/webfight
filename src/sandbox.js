@@ -1,0 +1,133 @@
+/**
+ * The sandbox: Dex and some training dummies on the wet kade, and the tools
+ * to feel and look at every move. This is where fighting gets fun - see
+ * GAMEPLAY.md §9.
+ *
+ *   sandbox.html?debug=boxes   start with the hitboxes showing
+ *   &quality=low|medium|high|ultra
+ *   &demo=1                    play a scripted combo (for screenshots)
+ *
+ * Keys (besides the fight):
+ *   1  another dummy        2  dummies: stand / walk / fight      3  start again
+ *   B  hitboxes             P  pause            N  one frame (paused)
+ *   8 9 0  quarter, half, full speed            M  sound          H  this help
+ */
+
+import { Game } from './main.js';
+import { guessQuality } from './render/renderer.js';
+import { addFighter } from './game/state.js';
+import { command } from './game/sim.js';
+import { BTN } from './constants.js';
+import { m } from './game/units.js';
+
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+
+const game = new Game($('view'), {
+  quality: params.get('quality') || guessQuality(),
+  seed: 7,
+  players: [{ seat: 0, kind: 'dex' }],
+  debugLayer: $('dbg'),
+});
+
+function dummies(n = 3) {
+  const dex = game.state.fighters[0];
+  const near = params.has('demo') ? 0.7 : 1.6;
+  for (let i = 0; i < n; i++) {
+    addFighter(game.state, 'dummy', { x: dex.x + m(near + i * 1.6), z: i === 0 ? dex.z : m(-0.9 + i * 0.9), face: -1, mode: params.get('mode') || 'stand' });
+  }
+}
+dummies();
+game.debug.visible = params.get('debug') === 'boxes';
+
+// --- the panel -----------------------------------------------------------------------
+const MODES = { stand: 'stilstaan', walk: 'lopen', fight: 'vechten' };
+function panel() {
+  const d = game.state.fighters.find((f) => f.team !== 0);
+  $('mode').textContent = MODES[d?.mode] || '—';
+  $('speed').textContent = game.paused ? 'pauze' : `${game.speed}×`;
+  $('boxes').textContent = game.debug.visible ? 'aan' : 'uit';
+}
+panel();
+
+let comboT = 0;
+game.onEvent = (ev) => {
+  if (ev.type === 'hit' && game.state.fighters.find((f) => f.id === ev.a)?.team === 0 && ev.combo >= 2) {
+    $('combo').textContent = `${ev.combo} HITS`;
+    $('combo').classList.remove('pop');
+    void $('combo').offsetWidth;
+    $('combo').classList.add('pop');
+    comboT = 1.4;
+  }
+};
+
+let fpsAcc = 0;
+let fpsN = 0;
+let frames = 0;
+game.onFrame = (dt) => {
+  comboT -= dt;
+  $('combo').hidden = comboT <= 0;
+  fpsAcc += dt;
+  fpsN++;
+  if (fpsAcc > 0.5) {
+    $('fps').textContent = `${Math.round(fpsN / fpsAcc)} fps`;
+    fpsAcc = 0;
+    fpsN = 0;
+  }
+  if (++frames === 3) window.__ready = true;
+};
+
+addEventListener('pointerdown', () => game.sound.unlock());
+addEventListener('keydown', (e) => {
+  game.sound.unlock();
+  if (e.repeat) return;
+  const k = e.code;
+  if (k === 'Digit1') {
+    if (game.state.fighters.length < 7) {
+      const dex = game.state.fighters[0];
+      const mode = game.state.fighters.find((f) => f.team !== 0)?.mode || 'stand';
+      addFighter(game.state, 'dummy', { x: dex.x + dex.face * m(1.4), z: dex.z, face: -dex.face, mode });
+    }
+  } else if (k === 'Digit2') {
+    command(game.state, 'cycle');
+  } else if (k === 'Digit3') {
+    game.reset();
+    dummies();
+  } else if (k === 'KeyB') {
+    game.debug.visible = !game.debug.visible;
+  } else if (k === 'KeyP' || k === 'Escape') {
+    game.paused = !game.paused;
+  } else if (k === 'KeyN') {
+    if (game.paused) game.stepOnce = true;
+  } else if (k === 'Digit8') {
+    game.speed = 0.25;
+  } else if (k === 'Digit9') {
+    game.speed = 0.5;
+  } else if (k === 'Digit0') {
+    game.speed = 1;
+  } else if (k === 'KeyM') {
+    game.sound.setMuted(!game.sound.muted);
+  } else if (k === 'KeyH') {
+    $('help').hidden = !$('help').hidden;
+  } else {
+    return;
+  }
+  panel();
+});
+
+// A scripted fight, for screenshots and for looking at a move frame by frame.
+if (params.has('demo')) {
+  const script = new Map([[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [46, BTN.FIRE | BTN.RIGHT], [47, BTN.RIGHT]]);
+  game.masks = () => [script.get(game.state.tick + 1) || 0];
+}
+
+// Jump straight to a tick and hold it there: for looking at one frame of a move.
+if (params.has('at')) {
+  const n = Number(params.get('at'));
+  for (let i = 0; i < n; i++) game.tick();
+  game.paused = true;
+  panel();
+}
+
+game.start();
+window.game = game;
