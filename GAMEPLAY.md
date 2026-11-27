@@ -1,0 +1,323 @@
+# Het vechtboek
+
+*Hoe NACHTWACHT speelt, en hoe we het leuk krijgen.*
+
+Dit document gaat over één vraag: **voelt het goed om op die knop te drukken?** Over het
+verhaal, de stages en de techniek gaat [DESIGN.md](DESIGN.md); hier gaat het om de
+seconde tussen je duim en de klap.
+
+---
+
+## 1. Wat "leuk" betekent
+
+Vijf dingen, en een move die er één mist, voelt fout. Ook als niemand precies kan zeggen
+waarom.
+
+| | Wat | Hoe je het merkt als het ontbreekt |
+|---|---|---|
+| **Direct** | De knop doet meteen iets: binnen 3 frames (50 ms) zie je beweging. Een druk tijdens de vorige klap wordt onthouden. | "Stroperig", "hij luistert niet". |
+| **Raak** | Een treffer *stopt de tijd* even, laat het slachtoffer schokken, spat, kraakt en klinkt. Hoe zwaarder de klap, hoe meer van alles. | "Ik sla door ze heen", "papier". |
+| **Leesbaar** | Je ziet altijd wie waar staat, wat er aan komt (een vijand *zet aan* voor hij slaat) en waarom je geraakt werd. | "Ik ging dood en weet niet waardoor." |
+| **Expressief** | Er is meer dan één manier om een groep op te ruimen, en de ene is mooier dan de andere. Elke held voelt anders in je handen. | "Ik ram op één knop." |
+| **Gul** | De wereld reageert royaal: vijanden vliegen, glijden over de natte klinkers, belanden in de gracht, nemen een fietsenrek mee. | "Het klopt, maar het is saai." |
+
+De vijfde is de makkelijkste om te vergeten en de leukste om te maken. Amsterdam is een
+speelplaats vol dingen om iemand tegenaan, in of overheen te gooien.
+
+---
+
+## 2. De besturing
+
+**Twee knoppen**, zoals het origineel: **slaan (A)** en **springen (J)**. Samen geven ze de
+**special**. Voor wie dat lastig vindt is er ook een aparte special-toets, die beide
+bits tegelijk zet. Het past allemaal in het gedeelde inputmasker van de serie.
+
+Richting plus knop geeft variatie zonder meer knoppen:
+
+| Invoer | Wat | Waarom het erin zit |
+|---|---|---|
+| A, A, A, A | **De combo.** De laatste klap gooit om. | Het ritme van het hele spel. |
+| → + A op de 3e klap | **De lanceerder**: ze gaan omhoog. | Een keuze midden in de combo: omverslaan of de lucht in voor een juggle. |
+| ← + A | **Achterwaartse klap.** | Omsingeld zijn is het hele genre; dit is je antwoord. |
+| →→ | **Rennen.** | Afstand overbruggen, en de opmaat tot: |
+| rennen + A | **Dash-aanval**, gooit om. | Een groep openbreken. |
+| J, dan A | **Sprongtrap.** Met → erbij een vliegende trap die omgooit. | Van buiten het gedrang naar binnen. |
+| J, ↓ + A | **Duik/elleboog** op wie ligt. | Wie ligt is niet veilig. |
+| tegen een vijand aan lopen | **Greep.** | De greep is de ziel van een Final Fight-achtige. |
+| in greep: A | **Knie** (2×; de 3e wordt een worp). | |
+| in greep: richting + A | **Worp** die kant op. **Geworpen vijanden raken andere vijanden.** | Bowlen met handlangers. |
+| in greep: J | **Over hem heen springen**, achterlangs pakken. | Daarna kun je achterwaarts werpen of suplexen. |
+| A + J | **Special.** Raakt alles om je heen. Kost een beetje leven als hij raakt. | Noodknop. De prijs maakt het een keuze. |
+| A op een voorwerp | **Oppakken**: eten of wapen. | |
+
+**Invoerbuffer: 10 frames.** Wie te vroeg drukt, krijgt de klap alsnog op het
+eerste moment dat het kan. Dat is het verschil tussen "ritmisch" en "frustrerend".
+
+**Ketenen alleen bij raak.** Een combo die mist, loopt zijn herstel volledig uit. Zo
+voelt raken als winst, en is wild rammen in de lucht een fout die je voelt.
+
+---
+
+## 3. De vier, in je handen
+
+Elke held heeft een **gevoel** (de woorden die een speler zou gebruiken), een paar
+**getallen** die dat gevoel maken, en **één ding dat alleen zij kan**.
+
+### Bram: zwaar, en dat moet je voelen
+
+- **Gevoel:** traag aan, maar alles wat raakt *kraakt*. De grond trilt als hij landt.
+- **Getallen:**
+  - lopen 1,8 m/s
+  - combo van 3 klappen in plaats van 4
+  - schade ×1,5, maar 2 frames trager op gang
+  - hit-stop +3 frames
+  - grijpt van 0,8 m
+  - worpen tot 5 m
+- **Alleen Bram:**
+  - **Piledriver.** In de greep springen, en hij slaat neer met een schokgolf die alles in de buurt omver gooit.
+  - Tijdens zijn **schouderloop** (rennen + A) laat hij zich niet onderbreken.
+  - Hij **trekt een Amsterdammertje uit de grond** en gebruikt het als knots.
+- **Special:** de dubbele lariat; hij draait zo langzaam weg dat je hem kunt sturen.
+
+### Sanne: snel, licht, en in de lucht thuis
+
+- **Gevoel:** vlug, stuiterend; je hebt het gevoel dat je de vijanden voor bent.
+- **Getallen:**
+  - lopen 2,6 m/s, rennen 5,2 m/s
+  - combo van 5 trappen
+  - schade ×0,7, maar 1 frame sneller op gang
+  - springt hoger
+- **Alleen Sanne:**
+  - een **luchtcombo** (A A A in de sprong): wie gelanceerd is, houdt ze in de lucht.
+  - **Lantaarnpaal-trap:** springen tegen een paal of een Amsterdammertje, en ze zet zich af in een vliegende trap de andere kant op.
+  - Haar **slidetrap** (rennen + A) gaat onder aanvallen door.
+- **Special:** de radslag-trap, die vooruit door een rij heen gaat.
+
+### Dex: de allrounder, met gereedschap
+
+- **Gevoel:** alles werkt; hij is de held voor wie het spel leert.
+- **Getallen:** de basis. De frametabel in §7 is van hem.
+- **Alleen Dex:**
+  - **wapens breken bij hem niet**, en elk wapen heeft bij hem een extra slag
+  - **de zaklamp:** ↓ + A verblindt wat voor hem staat een seconde (sterretjes), en dat is het begin van een combo
+  - zijn **lanceerder** is de hoogste van de vier
+- **Special:** de wervelende uppercut.
+
+### Oma Joke: wie haar aanvalt, ligt
+
+- **Gevoel:** je speelt *op de vijand*. Je wacht, leest, en dan vliegt er iemand.
+- **Getallen:**
+  - lopen 1,6 m/s
+  - combo van 3 tasklappen, schade ×0,6
+  - grijpt van 1,0 m: de handtas haakt
+  - worpen doen ×1,6 schade en **raken alles op de lijn**
+- **Alleen Oma Joke:**
+  - **De judo-counter.** Druk J binnen 6 frames voordat een klap landt, en ze gooit de aanvaller, met een eigen slow-motion-moment.
+  - **De bitterbal.** ↓ + J naast een maat geeft die een bitterbal: een klein beetje leven. Eén per stage.
+- **Special:** de tasdraai, de handtas aan het hengsel in de rondte.
+
+---
+
+## 4. Vijanden zijn je instrumenten
+
+Het plezier van een move zit voor de helft in de reactie van wie hem incasseert. Elk type
+vijand reageert anders, en dat maakt dezelfde klap vijf verschillende klappen.
+
+| Type | Gewicht | Reactie | Waar hij voor dient |
+|---|---|---|---|
+| **Patser** | licht | Vliegt ver, glijdt lang over nat, stuitert. | Het speelgoed: hierop leer je je combo's. |
+| **Fietsendief** | licht en vlug | Duikt weg, pakt je eten en rent ermee weg. | Haast: jaag hem na of je bent je kroket kwijt. |
+| **Uitsmijter** | zwaar | Wankelt niet van de eerste klap. Valt pas bij een finisher. Vangt en knuffelt. | Dwingt grepen, worpen en geduld. |
+| **Glazenwasser** | middel | Komt van boven. Zijn emmer vliegt mee als hij valt. | Kijk omhoog. |
+| **Snorfietser** | op de brommer | Raak hem eraf, dan glijdt de brommer door en raakt alles. | Een kogel die jij afvuurt. |
+| **Vrijgezellen** | heel licht | Vallen als dominostenen op elkaar. | Een groep om in één keer weg te bowlen. |
+
+**Waarschuwen voor het slaan.** Elke aanval van een vijand begint met een aanzet: hij
+trekt terug, er glimt iets, hij roept iets. Die aanzet duurt 12 tot 24 frames, afhankelijk
+van de moeilijkheid. Wie geraakt wordt, had het moeten zien aankomen; dat is het
+verschil tussen eerlijk en goedkoop.
+
+**Beurten.** Per speler valt maar een beperkt aantal vijanden tegelijk aan (1, 2 of 3
+naar moeilijkheid). De rest cirkelt, flankeert en wacht. Zo voelt acht tegen één als een
+choreografie, niet als een kluwen.
+
+---
+
+## 5. De stad als wapen
+
+Hier wordt NACHTWACHT iets eigens. Alles wat in de look-dev staat, doet straks mee.
+
+| Wat | Wat het doet | Woord |
+|---|---|---|
+| **De gracht** | Wie over de kade-rand vliegt, ligt erin: in één keer uitgeschakeld, plus een flinke plons en bonuspunten. Valt een speler erin, dan klimt hij eruit met wat minder leven en nog natter. | PLONS! |
+| **Fietsenrekken** | Gooi iemand ertegen en de fietsen gaan om als dominostenen. Wie er staat ligt mee om. | KLETTER! |
+| **Lantaarnpalen, Amsterdammertjes** | Knal ertegen en je stuitert terug, recht in de volgende klap. Bram trekt ze eruit, Sanne zet zich ertegen af. | BOING! |
+| **Plassen** | Je glijdt verder en het spat. Een worp in een plas is een glijbaan. | PLETS! |
+| **De fietser** | Rijdt iedereen omver. Gooi er een vijand voor en je krijgt een bonus, plus een "HÉ, KIJK UIT!". | TRING! |
+| **Kratten, kliko's, haringkar** | Breekbaar; eten en wapens eruit. | KRAK! |
+| **Duiven** | Vliegen op voor wat er van buiten beeld aan komt: een waarschuwing. | – |
+
+**Wapens** hebben elk één eigen eigenschap, niet alleen meer schade:
+
+- **Fietspomp:** snelle tikken.
+- **Hockeystick:** een brede zwaai.
+- **Paraplu:** open = blok tegen projectielen.
+- **Klomp:** gooien.
+- **Goudse kaas:** rollen als een bowlingbal.
+- **Haring:** zwak, maar met een absurde terugslag.
+- **Kniptang:** grijpen van ver.
+
+---
+
+## 6. Samen
+
+Co-op moet meer zijn dan vier mensen die naast elkaar vechten.
+
+- **Doorgeven.** Gooi een vijand naar je maat; die kan hem in de lucht raken voor een
+  bonus. Dat gebeurt vanzelf, omdat geworpen vijanden een treffer zijn die je kunt raken.
+- **Wensbeen.** Grijpen twee spelers dezelfde vijand van twee kanten, dan trekken ze. Dat
+  doet veel schade en is grappig.
+- **Overeind helpen.** Druk A naast een gevallen maat en hij staat direct op, een
+  moment onkwetsbaar.
+- **De bitterbal** van Oma Joke.
+- **Elkaar raken** doet geen schade (behalve op HARD), maar duwt wel. Dat is chaos zonder
+  frustratie.
+
+---
+
+## 7. De getallen
+
+Startwaarden, bij 60 ticks per seconde. **Deze getallen zijn gokjes.** Ze zijn er om
+mee te beginnen en worden in de zandbak (§9) bijgesteld tot het goed voelt.
+
+**Dex, de basis:**
+
+| Move | Opstart | Actief | Herstel | Schade | Hit-stop | Slachtoffer |
+|---|---|---|---|---|---|---|
+| Jab 1, 2 | 4 | 2 | 10 | 4 | 4 | 18 frames stun, 0,15 m terug |
+| Hoek (3) | 6 | 3 | 14 | 7 | 6 | 22 stun, 0,3 m |
+| Finisher (4) | 8 | 4 | 22 | 12 | 10 | omver: 2,5 m vlucht, stuit, glijdt |
+| Lanceerder (→A op 3) | 7 | 4 | 20 | 10 | 8 | 1,4 m de lucht in |
+| Achterwaarts (←A) | 5 | 3 | 14 | 6 | 5 | 0,6 m |
+| Dash (rennen + A) | 6 | 8 | 18 | 10 | 8 | omver, 2 m |
+| Sprongtrap | 3 | 12 | tot landing | 8 | 6 | omver |
+| Knie (greep) | 5 | 2 | 12 | 5 | 5 | blijft in greep |
+| Worp | 10 | – | 20 | 14 (+8 bij botsing) | 10 | 3,5 m vlucht |
+| Special | 2 | 10 | 20 | 10 | 8 | omver, alles rondom; onkwetsbaar frame 1-12 |
+
+- **Leven:** de helden 100, een patser 35, de uitsmijter 90.
+- **Lopen:** 2,2 m/s, rennen 4,5 m/s.
+- **Sprong:** 0,85 s lang, 1,0 m hoog.
+
+**Natte klinkers glijden.** Een omvergeslagen figuur glijdt verder dan op droge
+straat. Dat is de wrijving die de stage instelt, en het kenmerk van dit spel.
+
+---
+
+## 8. Wat een klap raak maakt
+
+De lijst die elke move moet afvinken voor hij af is:
+
+1. **Aanzet → contact → uitloop** in de animatie. De aanzet mag kort zijn, maar moet er zijn.
+   Op de snelste frames rekt het lijf uit en trekt een **snelheidsstreep** achter vuist of
+   voet aan, als in een strip.
+2. **Hit-stop** voor aanvaller en slachtoffer, en alleen voor hen. Hoe zwaarder de klap,
+   hoe langer.
+3. **Het slachtoffer:**
+   - het hoofd schokt in de richting van de klap
+   - hij licht twee frames wit op
+   - een zware klap brengt **sterretjes**
+4. **Water spat** van elke treffer, want iedereen is nat. Hoe zwaarder de klap, hoe groter
+   de spat. Dat is ons handschrift.
+5. **Camera:** een schok in de richting van de klap, kort. Bij een finisher zoomt hij een
+   fractie in. Bij de laatste vijand van een golf gaat alles even in **slow motion**.
+6. **Geluid in lagen:**
+   - een zwiep bij de uithaal
+   - een plof bij elke treffer
+   - een kraak erbij bij een finisher
+   - een plets erbij als het slachtoffer nat is
+   - een kreun van wie geraakt wordt
+7. **Het woord**, oplopend in kracht: PATS → KLETS → KNAL → BOEM → KRAK. Plus de woorden
+   van de wereld: PLONS, KLETTER, BOING.
+8. **De combo-teller**, die van kleur verschiet en waarvan de toon oploopt naarmate hij
+   hoger komt.
+
+---
+
+## 9. Hoe we het leuk krijgen: de zandbak
+
+Leuk ontwerp je niet op papier, je **speelt het en stelt het bij**. Dus het eerste wat we
+bouwen is geen stage maar een **zandbak**: `sandbox.html`, op de natte kade uit de look-dev.
+
+**Wat erin zit:**
+
+- **De simulatie zelf:** 60 ticks per seconde, deterministisch, alle staat platte data.
+  Vanaf de eerste regel zoals de echte game; geen weggooiprototype.
+- **Dex** met zijn volledige moveset, en **oefenpoppen**: patsers die alleen staan,
+  of lopen, of op een toets aanvallen.
+- **Een tuningpaneel:** schuiven voor elke opstart, hit-stop, schade, terugslag,
+  zwaartekracht, wrijving en camerashock. De waarden blijven bewaard en zijn te
+  exporteren als JSON, die zo terug kan in `moves.js`.
+- **Debug:**
+  - de hitboxen over het beeld
+  - de framenummers van de lopende move
+  - een invoergeschiedenis zoals in vechtspellen
+- **Slow motion en frame voor frame.** De simulatie is deterministisch, dus pauzeren en één
+  tick verder zetten is gratis.
+- **Replays als tekst.** De laatste 30 seconden zijn alleen knopdrukken, dus een replay
+  past in een paar honderd tekens. Voelde iets fout, dan stuur je mij die tekst. Ik speel
+  hem headless af en zie frame voor frame wat er gebeurde. Zo kan ik werken aan
+  gevoel dat ik zelf niet kan voelen.
+
+**De lus:**
+
+1. Ik zet een versie live op github.io (een minuut na de wijziging).
+2. Jij speelt tien minuten, met toetsenbord en/of gamepad.
+3. Je zegt wat je voelt, in gewone woorden ("de jab voelt slap", "ik raak hem niet
+   terwijl het lijkt dat ik hem raak"), eventueel met een replay erbij.
+4. Ik vertaal dat naar getallen, en terug naar stap 1.
+
+**Wat ik meet**, als controle op het gevoel:
+
+- **Hoe snel een knop iets doet:** van druk tot zichtbare beweging maximaal 3 frames
+  lokaal. Online meten we apart (§10).
+- **Of combo's sluiten:** een automatische test speelt A-A-A-A tegen elke vijandsoort en
+  controleert dat de keten heel blijft. Een andere test controleert dat er geen oneindige
+  combo bestaat: iedereen staat ooit weer op.
+- **Hoe lang een gevecht duurt:** een patser moet 3 tot 6 seconden overleven, een golf
+  30 tot 60.
+- **Geraakt van buiten beeld:** dat moet nul keer gebeuren.
+
+---
+
+## 10. Online, en waarom dat ertoe doet voor het gevoel
+
+De serie speelt online met **lockstep en inputvertraging** (3 tot 14 ticks). Voor
+voetbal en racen is dat prima. Voor een vechtspel betekent het dat je knop pas 50 tot 230 ms
+later iets doet, en "direct" (§1) is dan weg.
+
+Mijn voorstel:
+
+- **Lokaal** speel je met nul vertraging, altijd.
+- **De simulatie wordt vanaf de eerste regel rollback-klaar gebouwd:** een snapshot per
+  tick, terugzetten, opnieuw doorrekenen. Dat is weinig extra werk zolang de staat platte
+  data is, en bijna niet meer in te bouwen als dat niet zo is.
+- **Online** beginnen we met de lockstep van de serie (dat werkt meteen met de relay en
+  de Worker). We meten het gevoel met echte mensen. Als het stroperig is, komt er een
+  rollback-transport achter dezelfde interface. Dan voelt je eigen knop direct, en
+  wordt een late klap van een ander achteraf rechtgezet.
+
+---
+
+## 11. De volgorde
+
+1. **Het vechtboek** (dit document): kijk het na en zeg wat je anders wilt.
+2. **De zandbak:** Dex, oefenpoppen, tuningpaneel, debug, replays. Speelbaar op
+   github.io.
+3. **Spelen en bijstellen** tot de combo van Dex lekker zit. Dit is de belangrijkste stap
+   en hij mag lang duren.
+4. **Vijanden die terugvechten:** patser en uitsmijter met aanzet en beurten, de gracht
+   en een fietsenrek als wapen. Mijlpaal: is twee minuten hiervan leuk?
+5. **De andere drie helden**, elk in de zandbak afgesteld op hun eigen gevoel.
+6. **Samen:** twee spelers lokaal, en de co-op-moves.
+7. **Online:** vier spelers, meten, en de keuze lockstep of rollback.
