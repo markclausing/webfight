@@ -1,0 +1,11 @@
+{
+  "name": "webfight",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "NACHTWACHT: a beat'em up in the browser, one night in Amsterdam, up to four players.",
+  "scripts": {
+    "start": "node server/dev.js",
+    "shot": "node tools/shot.js"
+  }
+}

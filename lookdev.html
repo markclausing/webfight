@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NACHTWACHT — look-dev</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="caption">
+    <div class="title">NACHTWACHT <span>look-dev</span></div>
+    <div class="where">De grachten · 00:30</div>
+    <div class="keys">← → walk · 1–5 camera · Q quality (<b id="quality"></b>) · R rain · D dawn · F figures · M sound · H hide · click for sound</div>
+    <div class="fps" id="fps"></div>
+  </div>
+  <script type="module" src="src/lookdev.js"></script>
+</body>
+</html>
