@@ -34,7 +34,7 @@ html, body { margin: 0; height: 100%; background: #05070c; overflow: hidden; }
 .help td.alt { color: var(--dim); font-style: italic; }
 .help b { color: #fff; font-weight: normal; }
 .combo {
-  position: fixed; right: 12%; top: 34%; color: #ffd23a;
+  position: fixed; right: 9%; top: 60%; color: #ffd23a;
   font: 900 44px/1 Impact, 'Arial Black', sans-serif; letter-spacing: 0.04em;
   -webkit-text-stroke: 2px #1a0c08; text-shadow: 4px 5px 0 #1a0c08; transform: rotate(-6deg);
 }

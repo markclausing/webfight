@@ -1,6 +1,6 @@
 # NACHTWACHT
 
-### ▶ [See the look-dev](https://markclausing.github.io/webfight/)
+### ▶ [Play the sandbox](https://markclausing.github.io/webfight/sandbox.html) · [See the look-dev](https://markclausing.github.io/webfight/lookdev.html)
 
 A beat'em up in the browser, one night in Amsterdam, up to four players. Somebody
 has stolen the Night Watch from the Rijksmuseum during a gala; four people saw
@@ -9,10 +9,16 @@ fight their way after it - across the Museumplein, through a club, along the
 canals on the roof of a tour boat, through the Albert Cuyp, over the night train
 and into the harbour as the sun comes up over the IJ.
 
-There is **no game yet**. What is here is the look of it: the first scene of the
-canals at half past midnight, in the rain, seen through the camera the fight will
-be played through, with the four of the night watch in the middle of a brawl and
-the city carrying on round them.
+There is **no game yet**. What is here is the look of it - the first scene of the
+canals at half past midnight, in the rain, with the four of the night watch in the
+middle of a brawl and the city carrying on round them - and **the sandbox**, where
+Dex fights training dummies on the wet kade so the fighting can be tuned until it
+feels right before anything else is built on it.
+
+In the sandbox: W A S D to walk (tap twice to run), J to attack (four in rhythm is
+the combo; forward on the third launches), K to jump. 1 adds a dummy, 2 makes them
+stand, walk or fight back, B shows the hitboxes, P pauses, N steps one frame, 8 9 0
+change the speed. A gamepad works too.
 
 ![A fight on a wet canal street at night: Oma Joke throwing a man over her shoulder, a cyclist ringing his bell straight through it, a punch landing with a KNAL!](docs/lookdev/fight.png)
 
