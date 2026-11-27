@@ -40,3 +40,20 @@ html, body { margin: 0; height: 100%; background: #05070c; overflow: hidden; }
 }
 .combo.pop { animation: pop 0.25s ease-out; }
 @keyframes pop { from { transform: rotate(-6deg) scale(1.5); } to { transform: rotate(-6deg) scale(1); } }
+
+/* Dex's life in the sandbox: the real HUD is #40. What a hit or a special
+   costs shows as a pale stretch that drains away after it. */
+.life {
+  position: fixed; left: 24px; top: 104px; display: flex; align-items: center; gap: 10px;
+  color: var(--amber); font: bold 13px/1 Georgia, serif; letter-spacing: 0.25em;
+  text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+.life .bar {
+  position: relative; width: 220px; height: 12px; background: rgba(5, 7, 12, 0.7);
+  border: 1px solid rgba(255, 179, 92, 0.45); border-radius: 2px; overflow: hidden;
+}
+.life i { position: absolute; left: 0; top: 0; bottom: 0; }
+.life .fill { background: linear-gradient(#ffd27a, #e8902a); }
+.life .lost { background: #fff3d8; }
+.life.hurt .bar { animation: lifeHurt 0.3s ease-out; }
+@keyframes lifeHurt { from { border-color: #fff; box-shadow: 0 0 10px #ffb35c; } }

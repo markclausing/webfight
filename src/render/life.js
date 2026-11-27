@@ -824,6 +824,40 @@ export class Soundscape {
     src.stop(t + 0.16 * len + 0.02);
   }
 
+  /**
+   * The special going off: a whirl of air rising in pitch and swinging from
+   * one ear to the other as he turns, over a low rush.
+   */
+  special(pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime;
+    const len = 0.34;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 2.2;
+    f.frequency.setValueAtTime(380, t);
+    f.frequency.exponentialRampToValueAtTime(2600, t + len * 0.7);
+    // Twice round: the swish comes and goes with each turn.
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2, t + 0.05);
+    g.gain.linearRampToValueAtTime(0.07, t + len * 0.35);
+    g.gain.linearRampToValueAtTime(0.18, t + len * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + len);
+    const p = ctx.createStereoPanner();
+    p.pan.setValueAtTime(Math.max(-1, pan - 0.5), t);
+    p.pan.linearRampToValueAtTime(Math.min(1, pan + 0.5), t + len * 0.3);
+    p.pan.linearRampToValueAtTime(Math.max(-1, pan - 0.5), t + len * 0.6);
+    p.pan.linearRampToValueAtTime(pan, t + len);
+    src.connect(f).connect(g).connect(p).connect(this.master);
+    src.start(t, Math.random() * 3);
+    src.stop(t + len + 0.02);
+    this.noiseHit(t, { type: 'lowpass', freq: 320, q: 0.7, gain: 0.22, decay: 0.3, pan });
+  }
+
   /** A blow landing: a thump, a slap, a crack on the heavy ones, and the wet. */
   hit(power = 1, pan = 0) {
     const ctx = this.ctx;

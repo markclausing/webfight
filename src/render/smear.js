@@ -10,8 +10,8 @@
 
 import * as THREE from 'three';
 
-const N = 14;
-const LIFE = 0.11;
+const N = 28;
+export const LIFE = 0.11;
 const _to = new THREE.Vector3();
 const _d = new THREE.Vector3();
 const _side = new THREE.Vector3();
@@ -19,6 +19,8 @@ const _side = new THREE.Vector3();
 export class Smear {
   constructor(scene) {
     this.pts = [];
+    /** How long the trail hangs in the air: longer for a spin, to draw the ring. */
+    this.life = LIFE;
     const g = new THREE.BufferGeometry();
     this.pos = new Float32Array(N * 2 * 3);
     this.fade = new Float32Array(N * 2);
@@ -67,7 +69,8 @@ export class Smear {
   }
 
   update(time, camera) {
-    while (this.pts.length && time - this.pts[this.pts.length - 1].t > LIFE) this.pts.pop();
+    const life = this.life;
+    while (this.pts.length && time - this.pts[this.pts.length - 1].t > life) this.pts.pop();
     const n = this.pts.length;
     this.mesh.visible = n > 1;
     if (n < 2) return;
@@ -80,7 +83,7 @@ export class Smear {
       _to.subVectors(camera.position, pt.p);
       _side.crossVectors(_d, _to).normalize();
       const along = i < n ? 1 - i / (n - 1) : 0;
-      const age = 1 - Math.min(1, (time - pt.t) / LIFE);
+      const age = 1 - Math.min(1, (time - pt.t) / life);
       const w = pt.w * along * (0.35 + 0.65 * age);
       this.pos.set([pt.p.x + _side.x * w, pt.p.y + _side.y * w, pt.p.z + _side.z * w], i * 6);
       this.pos.set([pt.p.x - _side.x * w, pt.p.y - _side.y * w, pt.p.z - _side.z * w], i * 6 + 3);

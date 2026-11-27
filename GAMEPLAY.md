@@ -49,7 +49,7 @@ Richting plus knop geeft variatie zonder meer knoppen:
 | in greep: A | **Knie** (2×; de 3e wordt een worp). | |
 | in greep: richting + A | **Worp** die kant op. **Geworpen vijanden raken andere vijanden.** | Bowlen met handlangers. |
 | in greep: J | **Over hem heen springen**, achterlangs pakken. | Daarna kun je achterwaarts werpen of suplexen. |
-| A + J | **Special.** Raakt alles om je heen. Kost een beetje leven als hij raakt. | Noodknop. De prijs maakt het een keuze. |
+| A + J (binnen 2 frames, in elke volgorde) | **Special.** Raakt alles om je heen, en niets raakt jou zolang hij draait. Kost een beetje leven als hij raakt, maar slaat je nooit knock-out. | Noodknop. De prijs maakt het een keuze. |
 | A op een voorwerp | **Oppakken**: eten of wapen. | |
 
 **Invoerbuffer: 10 frames.** Wie te vroeg drukt, krijgt de klap alsnog op het
@@ -103,7 +103,7 @@ Elke held heeft een **gevoel** (de woorden die een speler zou gebruiken), een pa
   - **wapens breken bij hem niet**, en elk wapen heeft bij hem een extra slag
   - **de zaklamp:** ↓ + A verblindt wat voor hem staat een seconde (sterretjes), en dat is het begin van een combo
   - zijn **lanceerder** is de hoogste van de vier
-- **Special:** de wervelende uppercut.
+- **Special:** de wervelende uppercut: uit een hurk omhoog en één keer rond, de vuist op hoofdhoogte.
 
 ### Oma Joke: wie haar aanvalt, ligt
 
@@ -354,7 +354,7 @@ mee te beginnen en worden in de zandbak (§9) bijgesteld tot het goed voelt.
 | Sprongtrap | 3 | 12 | tot landing | 8 | 6 | omver |
 | Knie (greep) | 5 | 2 | 12 | 5 | 5 | blijft in greep |
 | Worp | 10 | – | 20 | 14 (+8 bij botsing) | 10 | 3,5 m vlucht |
-| Special | 2 | 10 | 20 | 10 | 8 | omver, alles rondom; onkwetsbaar frame 1-12 |
+| Special | 2 | 10 | 20 | 10 | 8 | omver, alles rondom; onkwetsbaar frame 1-12; kost 6 leven bij raak |
 
 - **Leven:** de helden 100, een patser 35, de uitsmijter 90.
 - **Lopen:** 2,2 m/s, rennen 4,5 m/s.

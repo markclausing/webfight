@@ -1,6 +1,7 @@
 import { createState, addFighter, hashState, snapshot, restore } from '../../src/game/state.js';
 import { step, command } from '../../src/game/sim.js';
 import { BTN } from '../../src/constants.js';
+import { MOVES } from '../../src/game/moves.js';
 import { m } from '../../src/game/units.js';
 
 const A = BTN.FIRE;
@@ -230,4 +231,66 @@ test('grab: a throw down a row of three bowls the other two over (#12)', () => {
   const bowled = new Set(ev.filter((e) => e.type === 'hit' && e.move === 'bowl').map((e) => e.v));
   assert(bowled.has(row[1].id) && bowled.has(row[2].id), `both bowled (${[...bowled]})`);
   for (const d of row) assert(d.act === 'down' || d.act === 'air' || d.act === 'getup', `${d.id} went over (${d.act})`);
+});
+
+// --- the special (#13) ----------------------------------------------------------------------
+
+/** Dex with four dummies round him: in front, behind, above and below in depth. */
+function surrounded() {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const ring = [[0.6, 0], [-0.6, 0], [0.25, 0.55], [-0.25, -0.55]].map(([dx, dz]) =>
+    addFighter(s, 'dummy', { x: dex.x + m(dx), z: dex.z + m(dz), face: dx > 0 ? -1 : 1 }));
+  return { s, dex, ring };
+}
+const floored = (d) => ['air', 'down', 'getup'].includes(d.act);
+
+test('special: surrounded by four, attack and jump together floors them all, for a little life', () => {
+  const { s, dex, ring } = surrounded();
+  const ev = run(s, 60, (t) => (t === 2 ? A | J : 0));
+  equal(ev.filter((e) => e.type === 'hit' && e.move === 'whirl').length, 4, 'four hits');
+  for (const d of ring) assert(floored(d), `dummy ${d.id} went over (${d.act})`);
+  const cost = ev.filter((e) => e.type === 'cost');
+  equal(cost.length, 1, 'paid once, not once a victim');
+  equal(dex.hp, 100 - MOVES.whirl.cost, 'the life bar went down a little');
+});
+
+test('special: into thin air it costs nothing', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const ev = run(s, 60, (t) => (t === 2 ? A | J : 0));
+  assert(ev.some((e) => e.type === 'swing' && e.move === 'whirl'), 'it went off');
+  equal(dex.hp, 100, 'no hit, no price');
+});
+
+test('special: a frame apart either way still counts as together', () => {
+  for (const [first, second, gap] of [[A, J, 1], [J, A, 1], [A, J, 2], [J, A, 2]]) {
+    const { s, dex } = surrounded();
+    const ev = run(s, 40, (t) => (t === 2 ? first : t === 2 + gap ? second : 0));
+    const moves = ev.filter((e) => e.type === 'hit').map((e) => e.move);
+    assert(moves.length && moves.every((x) => x === 'whirl'), `${first === A ? 'A' : 'J'} then ${gap}: ${moves}`);
+    equal(dex.y, 0, 'on the ground, not half a jump');
+  }
+  // Three frames apart is a jab, then a jump - two buttons, not one special.
+  const { s } = surrounded();
+  const ev = run(s, 40, (t) => (t === 2 ? A : t === 5 ? J : 0));
+  assert(!ev.some((e) => e.move === 'whirl'), 'no special');
+});
+
+test('special: nothing touches him while he turns', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const d = addFighter(s, 'dummy', { x: dex.x + m(0.6), z: dex.z, face: -1 });
+  // The dummy's swing lands two frames after Dex starts turning.
+  Object.assign(d, { act: 'move', move: 'swing', mt: MOVES.swing.startup - 1, victims: [], landed: false });
+  const ev = run(s, 40, (t) => (t === 1 ? A | J : 0));
+  assert(!ev.some((e) => e.type === 'hit' && e.v === dex.id), 'Dex was not hit');
+  assert(floored(d), `and the dummy went over (${d.act})`);
+});
+
+test('special: it never knocks Dex out', () => {
+  const { s, dex } = surrounded();
+  dex.hp = 3;
+  run(s, 60, (t) => (t === 2 ? A | J : 0));
+  equal(dex.hp, 1, 'one left');
 });

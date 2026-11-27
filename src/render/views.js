@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { buildFighter } from './fighter.js';
 import { DEX, patser } from './roster.js';
 import { poseFor, plantFor, strikingLimb } from './anim.js';
-import { Smear } from './smear.js';
+import { Smear, LIFE } from './smear.js';
 import { MOVES } from '../game/moves.js';
 import { M } from '../game/units.js';
 
@@ -73,6 +73,7 @@ export class FighterView {
   }
 
   update(f, alpha, time, dt, camera, fightDt = dt) {
+    this.alpha = alpha;
     this.pos.lerpVectors(this.prev, this.cur, alpha);
     // Walk cycle from the distance actually covered on screen.
     const dx = this.cur.x - this.prev.x;
@@ -96,6 +97,11 @@ export class FighterView {
     fig.place(this.pos.x + sx, this.pos.z, f.face, 0.35);
     fig.group.position.y = this.pos.y;
     if (grounded) fig.ground(plantFor(f));
+    // A special's hop goes on top of standing on the ground.
+    if (pose.hop) {
+      fig.bones.root.position.y += pose.hop;
+      fig.bones.root.updateMatrixWorld(true);
+    }
     // Squash and stretch: wider and shorter for the instant of the blow.
     const q = this.squash;
     fig.group.scale.set(1 + 0.09 * q, 1 - 0.07 * q, 1 + 0.09 * q);
@@ -105,7 +111,7 @@ export class FighterView {
     if (f.hitstop === 0) this.smearT += fightDt;
     this.trail(f, this.smearT, camera);
     fig.blob.position.set(this.pos.x, 0.012, this.pos.z);
-    const lift = Math.max(0, this.pos.y);
+    const lift = Math.max(0, this.pos.y + (pose.hop || 0));
     fig.blob.scale.set(1.25 * (1 / (1 + lift * 0.8)), 0.8 / (1 + lift * 0.8), 1);
 
     this.flash = Math.max(0, this.flash - dt * 9);
@@ -118,9 +124,10 @@ export class FighterView {
     const name = f.move;
     const limb = name && strikingLimb(name);
     const mv = limb && MOVES[name];
-    if (mv && f.mt >= mv.startup - 2 && f.mt <= mv.startup + Math.min(mv.active, 6) + 1) {
+    if (mv && f.mt >= mv.startup - 2 && f.mt <= mv.startup + (mv.special ? mv.active : Math.min(mv.active, 6)) + 1) {
       this.fig.bones[limb].getWorldPosition(_tip);
-      this.smear.push(_tip, time, 0.06 + mv.power * 0.045);
+      this.smear.life = mv.special ? 0.24 : LIFE;
+      this.smear.push(_tip, time, mv.special ? 0.1 : 0.06 + mv.power * 0.045);
     }
     if (camera) this.smear.update(time, camera);
   }

@@ -20,7 +20,9 @@ are jab, cross, elbow and a roundhouse kick; forward on the third is an uppercut
 that launches, forward on the fourth a front kick that sends him into his mates;
 back and J is an elbow behind you, and J again a back kick. K to jump. Walk into a dummy - along
 the street or in depth - to take hold of him: J knees, the third knee or a
-direction with J throws him into the others, K vaults over him. 1 adds a dummy,
+direction with J throws him into the others, K vaults over him. J and K together
+(or L) is the special, a whirling uppercut that floors everybody round you and
+nothing can touch while it turns - for a little of your life, if it hits. 1 adds a dummy,
 2 makes them stand, walk or fight back, B shows the hitboxes, P pauses, N steps
 one frame, 8 9 0 change the speed. A gamepad works too.
 

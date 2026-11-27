@@ -19,6 +19,8 @@ export const KINDS = {
     height: m(1.85),
     // How far past touching he still takes hold: Bram's arms will be longer.
     grab: m(0.14),
+    // Attack and jump together (GAMEPLAY.md §2): the whirling uppercut.
+    special: 'whirl',
     moves: 'dex',
   },
   // A training dummy: a patser who stands still, walks, or swings on command.

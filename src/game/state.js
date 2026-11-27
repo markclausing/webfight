@@ -72,6 +72,10 @@ export function addFighter(s, kind, { seat = -1, x = 0, z = 0, face = 1, mode = 
     bufA: -99,
     bufDir: 0,
     bufJ: -99,
+    // When attack and jump were last pressed, consumed or not: two presses
+    // close together are the special.
+    pressA: -999,
+    pressJ: -99,
     tapDir: 0,
     tapT: -99,
     run: 0,

@@ -135,6 +135,26 @@ export const MOVE_POSES = {
       jaw: [0.2, 0, 0],
     }),
   },
+  // The special: down into a crouch, then up and once round with the fist out
+  // at head height, off the ground for the turn. `spin` (whole turns) and `hop`
+  // (metres) are played over the hit by attackPose.
+  whirl: {
+    limb: 'handR', spin: 1, hop: 0.32,
+    wind: on({
+      hipsDrop: 0.14,
+      spine: [0.55, 0.45, 0], chest: [0.2, 0.15, 0], neck: [-0.35, -0.3, 0], head: [-0.25, -0.2, 0],
+      upperArmR: [0.2, 0, -0.45], foreArmR: [-2.2, 0, 0], upperArmL: [-0.8, 0, 0.6], foreArmL: [-1.9, 0, 0],
+      thighL: [-0.95, 0, 0.12], shinL: [1.6, 0, 0], footL: [-0.6, 0, 0], thighR: [-0.5, 0, -0.12], shinR: [1.5, 0, 0], footR: [-0.95, 0, 0],
+      browL: [0, 0, 0.3], browR: [0, 0, -0.3],
+    }),
+    hit: on({
+      spine: [-0.2, 0.3, -0.12], chest: [-0.1, 0.15, 0], neck: [-0.25, -0.2, 0], head: [-0.3, -0.2, 0],
+      upperArmR: [-1.95, 0, -0.85], foreArmR: [-0.3, 0, 0], handR: [0, 0, 0],
+      upperArmL: [0.2, 0, 0.75], foreArmL: [-1.6, 0, 0],
+      thighL: [-0.85, 0, 0.12], shinL: [1.35, 0, 0], footL: [0.2, 0, 0], thighR: [-0.15, 0, -0.1], shinR: [0.35, 0, 0], footR: [0.25, 0, 0],
+      browL: [0, 0, 0.35], browR: [0, 0, -0.35], jaw: [0.18, 0, 0],
+    }),
+  },
   dash: {
     limb: 'handR',
     wind: on({ spine: [0.3, 0, 0], upperArmR: [0.4, 0, -0.5], foreArmR: [-1.6, 0, 0] }),
@@ -330,8 +350,22 @@ export function attackPose(name, mt, sub = 0) {
   const mv = MOVES[name];
   const kp = MOVE_POSES[name] || GRIP_POSES[name];
   if (!mv || !kp) return G;
-  const base = GRIP_POSES[name] ? HOLDING : G;
+  const pose = keyPose(mv, kp, name, mt + sub);
+  if (!kp.spin) return pose;
+  // Round he goes, fastest as he comes up out of the crouch and slowing into
+  // the landing, a whole number of turns so he ends facing the way he started;
+  // up off the ground in an arc over the hit.
+  const out = { ...pose };
   const f = mt + sub;
+  const turn = Math.max(0, Math.min(1, (f - mv.startup * 0.5) / (mv.active + 8)));
+  out.root = [0, kp.spin * Math.PI * 2 * easeOut(turn), 0];
+  const up = Math.max(0, Math.min(1, (f - mv.startup * 0.5) / (mv.active + 4)));
+  out.hop = kp.hop * 4 * up * (1 - up);
+  return out;
+}
+
+function keyPose(mv, kp, name, f) {
+  const base = GRIP_POSES[name] ? HOLDING : G;
   // A throw gets a grip on him quickly and spends its wind-up heaving him up.
   const heave = name === 'throw' || name === 'backThrow';
   const windAt = Math.max(1, mv.startup * (heave ? 0.2 : 0.45));
@@ -353,7 +387,9 @@ export function poseFor(f, v, time) {
   switch (f.act) {
     case 'move':
     case 'airmove':
-      return attackPose(f.move, f.mt);
+      // Between ticks for a spin (frozen in a hit-stop): a turn of 72 degrees a
+      // tick stutters on a fast screen otherwise.
+      return attackPose(f.move, f.mt, MOVE_POSES[f.move]?.spin && !f.hitstop ? (v.alpha ?? 1) - 1 : 0);
     case 'grab': {
       if (f.move !== 'vault') return f.move ? attackPose(f.move, f.mt) : BODY.holding;
       // Crouch, up and over tucked, and land facing him.

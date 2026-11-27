@@ -5,7 +5,8 @@
  *
  *   sandbox.html?debug=boxes   start with the hitboxes showing
  *   &quality=low|medium|high|ultra
- *   &demo=1|up|front|back2|grab|back|kick|jkick|vault play a scripted fight (for screenshots)
+ *   &demo=1|up|front|back2|grab|back|kick|jkick|vault|special play a scripted fight (for screenshots)
+ *   &dummies=n          how many dummies (the special's ring has four)
  *
  * Keys (besides the fight):
  *   1  another dummy        2  dummies: stand / walk / fight      3  start again
@@ -30,8 +31,16 @@ const game = new Game($('view'), {
   debugLayer: $('dbg'),
 });
 
-function dummies(n = 3) {
+function dummies(n = Number(params.get('dummies') ?? 3)) {
   const dex = game.state.fighters[0];
+  if (params.get('demo') === 'special') {
+    // Four round him: in front, behind, and either side in depth.
+    const ring = [[0.8, 0], [-0.8, 0], [0.45, 0.6], [-0.45, -0.6]];
+    for (const [dx, dz] of ring.slice(0, Number(params.get('dummies') ?? 4))) {
+      addFighter(game.state, 'dummy', { x: dex.x + m(dx), z: dex.z + m(dz), face: dx > 0 ? -1 : 1, mode: params.get('mode') || 'stand' });
+    }
+    return;
+  }
   const near = params.has('demo') ? 0.7 : 1.6;
   const behind = params.get('demo') === 'back2';
   for (let i = 0; i < n; i++) {
@@ -52,8 +61,26 @@ function panel() {
 }
 panel();
 
+// Dex's life: the bar follows at once, the pale part behind it drains after.
+let shown = 1;
+let lostT = 0;
+function life(dt) {
+  const dex = game.state.fighters.find((f) => f.kind === 'dex');
+  const p = dex ? dex.hp / 100 : 0;
+  lostT -= dt;
+  if (p > shown || lostT <= 0) shown = Math.max(p, shown - dt * 0.35);
+  $('life').querySelector('.fill').style.width = `${p * 100}%`;
+  $('life').querySelector('.lost').style.width = `${shown * 100}%`;
+}
+
 let comboT = 0;
 game.onEvent = (ev) => {
+  if (ev.type === 'cost' || (ev.type === 'hit' && game.state.fighters.find((f) => f.id === ev.v)?.kind === 'dex')) {
+    lostT = 0.6;
+    $('life').classList.remove('hurt');
+    void $('life').offsetWidth;
+    $('life').classList.add('hurt');
+  }
   if (ev.type === 'hit' && game.state.fighters.find((f) => f.id === ev.a)?.team === 0 && ev.combo >= 2) {
     $('combo').textContent = `${ev.combo} HITS`;
     $('combo').classList.remove('pop');
@@ -67,6 +94,7 @@ let fpsAcc = 0;
 let fpsN = 0;
 let frames = 0;
 game.onFrame = (dt) => {
+  life(dt);
   comboT -= dt;
   $('combo').hidden = comboT <= 0;
   fpsAcc += dt;
@@ -139,6 +167,8 @@ if (params.has('demo')) {
     back: [[1, R, 20], [26, BTN.FIRE | BTN.LEFT]],
     // hold him and vault over.
     vault: [[1, R, 20], [26, BTN.SWITCH]],
+    // surrounded, and the special.
+    special: [[30, BTN.FIRE | BTN.SWITCH]],
   };
   const script = new Map();
   for (const [t, mask, n = 1] of scripts[params.get('demo')] || scripts[1]) for (let i = 0; i < n; i++) script.set(t + i, mask);

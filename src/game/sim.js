@@ -40,6 +40,8 @@ const GRAB_TIME = 110;
 const HOLD = m(0.55);
 /** From how far a push in depth still counts as walking into somebody. */
 const GRAB_DZ = m(0.42);
+/** Attack and jump within this many frames of each other are pressed together: the special. */
+export const SPECIAL_WINDOW = 2;
 
 /** The input of seat n this tick, or nothing. */
 const maskOf = (masks, seat) => (seat >= 0 ? masks[seat] || 0 : 0);
@@ -95,8 +97,12 @@ function update(s, stage, f, mask) {
   if (pressed & ATTACK) {
     f.bufA = s.tick;
     f.bufDir = dirX;
+    f.pressA = s.tick;
   }
-  if (pressed & JUMP) f.bufJ = s.tick;
+  if (pressed & JUMP) {
+    f.bufJ = s.tick;
+    f.pressJ = s.tick;
+  }
   const dirZ = (mask & BTN.DOWN ? 1 : 0) - (mask & BTN.UP ? 1 : 0);
   if (pressed & (BTN.LEFT | BTN.RIGHT)) {
     const d = pressed & BTN.RIGHT ? 1 : -1;
@@ -114,10 +120,15 @@ function update(s, stage, f, mask) {
   f.t++;
   const wantA = s.tick - f.bufA <= BUFFER;
   const wantJ = s.tick - f.bufJ <= BUFFER;
+  const special = k.special && wantsSpecial(s, f);
   const ground = groundAt(stage, f.x, f.z, f.y);
 
   switch (f.act) {
     case 'stand': {
+      if (special) {
+        startSpecial(s, f, k);
+        break;
+      }
       if (wantJ) {
         f.bufJ = -99;
         startJump(s, f, k, dirX, dirZ);
@@ -168,6 +179,12 @@ function update(s, stage, f, mask) {
       // Depth assist: through the wind-up, drift towards the depth of whoever
       // is in front - a blow that was nearly in line is in line.
       f.vz = f.mt <= mv.startup ? f.assistVz : 0;
+      // The special: pressed a frame or two after the attack that started this
+      // move (the second button turns it), or as the next link of a chain.
+      if (special && ((f.chain === 0 && f.mt <= SPECIAL_WINDOW) || (mv.next && f.landed && f.mt >= mv.cancel))) {
+        startSpecial(s, f, k);
+        break;
+      }
       // The next link of a chain: only after a hit, only from its frame on.
       if (mv.next && f.landed && f.mt >= mv.cancel && wantA) {
         f.bufA = -99;
@@ -182,6 +199,13 @@ function update(s, stage, f, mask) {
 
     case 'jump':
     case 'airmove': {
+      // Jump pressed a frame or two before attack: not a jump, the special.
+      if (special && f.act === 'jump' && !f.airAttack && f.t <= SPECIAL_WINDOW) {
+        f.y = ground;
+        f.vy = 0;
+        startSpecial(s, f, k);
+        break;
+      }
       f.vy -= GRAVITY;
       if (f.act === 'jump' && wantA && !f.airAttack) {
         f.bufA = -99;
@@ -300,6 +324,25 @@ function toStand(f) {
   f.vz = 0;
 }
 
+/** Attack and jump pressed together, and not long ago. */
+function wantsSpecial(s, f) {
+  return Math.abs(f.pressA - f.pressJ) <= SPECIAL_WINDOW && s.tick - Math.max(f.pressA, f.pressJ) <= BUFFER;
+}
+
+/** The special: out of whatever was starting, untouchable while it turns. */
+function startSpecial(s, f, k) {
+  f.bufA = -99;
+  f.bufJ = -99;
+  f.pressA = -999;
+  f.pressJ = -99;
+  f.vx = 0;
+  f.vz = 0;
+  startMove(s, f, k.special);
+  // Counted down before the hits of each tick: one more, so frame 1 to
+  // `invuln` are all safe.
+  f.invuln = Math.max(f.invuln, MOVES[k.special].invuln + 1);
+}
+
 /** The first move from standing: depends on running and on which way you push. */
 function groundMove(f, dirX) {
   if (f.run) return 'dash';
@@ -326,7 +369,7 @@ function startMove(s, f, name, chained = false) {
  * us level with them by the end of the wind-up. At most 10 cm a frame.
  */
 function depthAssist(s, f, mv) {
-  if (!mv.box || mv.box.fx1 <= 0) return 0;
+  if (!mv.box || mv.box.fx1 <= 0 || mv.special) return 0;
   let best = null;
   let bestD = Infinity;
   for (const e of s.fighters) {
@@ -614,6 +657,14 @@ function resolveHits(s) {
 
 function hit(s, a, v, mv) {
   const stage = STAGES[s.stage];
+  // The price of a special, paid on its first hit - and it never knocks you out.
+  if (mv.cost && !a.landed) {
+    const cost = Math.min(mv.cost, a.hp - 1);
+    if (cost > 0) {
+      a.hp -= cost;
+      s.events.push({ type: 'cost', id: a.id, damage: cost });
+    }
+  }
   a.victims.push(v.id);
   a.landed = true;
   a.hitstop = mv.hitstop;

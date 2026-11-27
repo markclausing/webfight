@@ -97,6 +97,15 @@ export class Game {
         this.zoom = 0.35;
         this.zoomX = ev.x / M;
       }
+    } else if (ev.type === 'swing' && MOVES[ev.move]?.special) {
+      // The special: the camera leans in on him, and the whirl throws the
+      // water off the stones round his feet.
+      const f = byId(ev.id);
+      this.sound.special(pan(ev.id));
+      this.fx.splash(f.x / M, f.z / M, 1.6);
+      this.zoom = Math.max(this.zoom, 0.6);
+      this.zoomHold = Math.max(this.zoomHold, 0.15);
+      this.zoomX = f.x / M;
     } else if (ev.type === 'swing') {
       this.sound.swing(MOVES[ev.move]?.power ?? 1, pan(ev.id), strikingLimb(ev.move)?.startsWith('foot'));
     } else if (ev.type === 'throw') {

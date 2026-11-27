@@ -84,8 +84,10 @@ export class HitFx {
       d.vel.set([dirX * sp * (0.4 + Math.random()), up, (Math.random() - 0.5) * 2.2], k * 3);
       d.life[k] = 0.35 + Math.random() * 0.35;
     }
-    // The word, for anything that is not a tap.
-    if (power >= 2 || ev.ko) {
+    // The word, for anything that is not a tap - one word for blows that land
+    // together (a special, a body bowling a row over), not a pile of them.
+    const fresh = this.words.some((w) => w.userData.age < 0.12);
+    if ((power >= 2 || ev.ko) && !fresh) {
       const list = WORDS[power];
       const text = list[this.count++ % list.length];
       const w = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texture(text, power), depthTest: false, depthWrite: false, transparent: true }));

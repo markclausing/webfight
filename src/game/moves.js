@@ -22,6 +22,9 @@
  *                                 over whoever it flies into)
  *   lunge                         how far the move carries you forward
  *   air                           an air attack: active until you land
+ *   special                       a special (attack and jump together): it can
+ *                                 not be hit for its first `invuln` frames, and
+ *                                 costs `cost` life - but only if it hits
  */
 
 import { m, GRAVITY } from './units.js';
@@ -33,7 +36,7 @@ function move(name, o) {
     damage: 4, hitstop: 4, power: 1,
     react: 'stun', stun: 18, push: m(0.15),
     dz: m(0.5), lunge: 0, next: null, cancel: 99, forward: null,
-    air: false, dash: false, dive: false,
+    air: false, dash: false, dive: false, special: false, cost: 0, invuln: 0,
     ...o,
   };
   if (o.box) mv.box = { fx0: m(o.box[0]), fx1: m(o.box[1]), y0: m(o.box[2]), y1: m(o.box[3]) };
@@ -96,6 +99,15 @@ export const MOVES = {
   backKick: move('backKick', {
     startup: 7, active: 4, recovery: 18, damage: 11, hitstop: 11, power: 3,
     react: 'knockdown', fly: { dist: 3.0, height: 0.4 }, box: [-1.1, -0.1, 0.65, 1.35],
+  }),
+  // The special: the whirling uppercut. He winds down into a crouch and comes up
+  // spinning, the fist going round at head height, and whoever stands round him
+  // goes up and away. Nothing touches him while he turns; it costs him a little
+  // life, but only if it hits something.
+  whirl: move('whirl', {
+    startup: 2, active: 10, recovery: 20, damage: 10, hitstop: 8, power: 3,
+    react: 'knockdown', fly: { dist: 2.4, height: 0.9 }, box: [-1.0, 1.0, 0.1, 2.0], dz: 0.7,
+    special: true, invuln: 12, cost: 6,
   }),
   dash: move('dash', {
     startup: 6, active: 8, recovery: 18, damage: 10, hitstop: 8, power: 2,
