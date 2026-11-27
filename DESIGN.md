@@ -84,13 +84,19 @@ als een gevecht in plaats van een kluwen.
 
 | # | Tijd | Waar | Set-piece | Baas |
 |---|---|---|---|---|
-| 1 | 22:00 | **Museumplein** en de fietspassage onder het Rijks | In de passage stromen fietsers met bellen door de strook. Ze kunnen jou omverrijden, maar ook de vijanden. | **Bolle Gijs**, de uitsmijter die de achterdeur openzette |
-| 2 | 23:00 | **Leidseplein** → club *De Kelder* | Trams kruisen het plein. Binnen dansen lasers door de rook op de maat van de muziek. | **DJ Dropje**, met basgolven uit zijn speakertorens |
-| 3 | 00:30 | **De grachten** | Eerst de kade op, dan vecht je op een rondvaartboot die onder verlichte bruggen door glijdt. **Bukken voor lage bruggen**, terwijl handlangers van de brug op het dek springen. | **Schipper Sjors**, met een anker aan een ketting, op zijn woonboot |
+| 1 | 22:00 | **Museumplein** en de fietspassage onder het Rijks | De treden en het terras van het museum. In de passage stromen fietsers met bellen door de strook; ze kunnen jou omverrijden, maar ook de vijanden. | **Bolle Gijs**, de uitsmijter die de achterdeur openzette. Hij draagt de lege vergulde lijst als schild. |
+| 2 | 23:00 | **Leidseplein** → club *De Kelder* | Trams kruisen het plein; over een stilstaande tram heen. De trap af de club in, waar lasers door de rook dansen op de maat. | **DJ Dropje**, hoog in zijn DJ-hokje. Alles gaat op de maat, en in de drop is er alleen UV-licht. |
+| 3 | 00:30 | **De grachten** | Eerst de kade, dan **springen op de rondvaartboot terwijl hij vertrekt**, en vechten op het dek terwijl hij onder verlichte bruggen door glijdt. **Bukken voor lage bruggen**; handlangers springen van de brug op het dek. | **Schipper Sjors**, met een anker aan een ketting, op een dek dat overhelt als hij stampt |
 | ★ | | *Bonus* | Sla in 30 seconden een lading nep-Delfts blauw en Van der Gelts vergulde sportwagen aan gruzelementen. | |
-| 4 | 02:00 | **Albert Cuyp / De Pijp** | Gesloten kramen, een haringkar, en **Goudse kazen die rollen**. Daarna het hol van de fietsendieven met een berg gestolen fietsen. | **Tante Tang**, op haar bakfiets en met een kniptang van een meter |
-| 5 | 04:00 | **Centraal Station** | De fietsenkelder onder het water in blauw licht, dan de lege hal, dan op het dak van de nachttrein. **Bukken voor portalen.** | **De Controleurs**, een tweeling die met z'n tweeën vecht ("Kaartjes, alstublieft!") |
-| 6 | 05:30 | **NDSM-werf / haven** | Graffitihallen, containerstapels en kranen. Tijdens het gevecht breekt de dageraad aan. | **Maurits van der Gelt**, in het kostuum van de kapitein, met hellebaard en musket. In zijn tweede fase vecht hij boven in een kraan. |
+| 4 | 02:00 | **Albert Cuyp / De Pijp** | Over de kramen via verende luifels, een haringkar, en **Goudse kazen die rollen**. Daarna het hol van de fietsendieven met een berg gestolen fietsen. | **Tante Tang**, op haar bakfiets (van de fiets af te gooien met een kaas) en daarna boven op de fietsenberg |
+| 5 | 04:00 | **Centraal Station** | De fietsenkelder onder het water in blauw licht, met hellingen en dubbele rekken; roltrappen; **op de trein springen voor hij vertrekt**, en dan op het dak. **Bukken voor portalen**, springen over de gaten tussen de wagons. | **De Controleurs**, een tweeling die elkaar overeind helpt ("Collega!"). Je moet ze allebei tegelijk neerkrijgen. |
+| 6 | 05:30 | **NDSM-werf / haven** | Graffitihallen, **containerstapels als trappen**, kranen. Tijdens het gevecht breekt de dageraad aan. | **Maurits van der Gelt**, in het kostuum van de kapitein, met hellebaard en musket. Drie fasen: het duel op het dek (pareren), de kraan die containers door de arena zwaait, en de giek bij dageraad. |
+
+**Hoogte.** Elke stage heeft dingen om op te springen, en op sommige plekken móét je
+ergens op om verder te komen. Hoe dat werkt en waar het zit:
+[GAMEPLAY.md §5b](GAMEPLAY.md). **Elke baas heeft een eigen spel** (een regel die
+verandert hoe je speelt, een arena die meedoet, een beeldmoment):
+[GAMEPLAY.md §6b](GAMEPLAY.md).
 
 Een stage bestaat uit 2 of 3 scènes. Elke scène is een stuk straat met **scroll-locks**:
 de camera stopt, er komen golven vijanden, en daarna verschijnt "GO →". Een stage is
@@ -301,6 +307,10 @@ precies zoals in webracing.
   makkelijk, je kunt een snapshot opslaan als er een desync is, en het houdt twee deuren
   open: online later instromen en rollback.
 - Entiteiten worden altijd **op id-volgorde** doorlopen. Ids komen uit een teller in de staat.
+- **Hoogte**: een scène is een verzameling blokken (vlakken met een hoogte, hellingen,
+  luifels, en bewegende vloeren zoals een boot of een trein). De grondhoogte onder een
+  figuur is de hoogste bovenkant onder zijn voeten. De render bouwt zijn decor uit
+  dezelfde blokken, zodat je altijd staat op wat je ziet.
 - **Moves zijn data.** Eén tabel stuurt de hitboxen in de simulatie én de poses in de
   render. Met `?debug=boxes` teken je de boxen over het beeld. Tunen gebeurt in getallen,
   niet in code.

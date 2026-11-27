@@ -169,6 +169,53 @@ Hier wordt NACHTWACHT iets eigens. Alles wat in de look-dev staat, doet straks m
 
 ---
 
+## 5b. Hoogte: erop, eraf, eroverheen
+
+Hoogte is een derde manier van bewegen, naast links-rechts en de diepte in. Je kunt
+ergens op, je kunt eraf, je moet soms ergens overheen om verder te komen, en je kunt
+iemand ergens af slaan.
+
+**Vergevingsgezind.** Klauteren is in een vechtspel een middel, geen doel:
+
+- Je hoeft nooit pixelprecies te springen. Wie met zijn handen bij een rand komt,
+  trekt zich op.
+- Je gaat nooit dood door een val; hooguit lig je in de gracht.
+- Een sprong die je moet halen om verder te komen, is ruim te halen.
+
+**Leesbaar.** In 3D is hoogte het eerste wat onduidelijk wordt, dus:
+
+- Recht onder iedereen ligt altijd een schaduw, op het vlak waar hij zou landen,
+  niet op de straat eronder.
+- De randen van alles waar je op kunt staan krijgen een streep licht, en wat er hoog
+  uitziet maar waar je niet op kunt, ziet er ook niet zo uit.
+- De camera stijgt mee als het gevecht omhoog gaat, maar de breedte van het venster
+  blijft gelijk.
+
+| Wat | Hoe |
+|---|---|
+| **Opstapje** | Tot 30 cm loop je gewoon op: stoep, tree, drempel. |
+| **Erop springen** | Een sprong komt 1,0 m hoog. Tot 1,6 m trek je je op aan de rand (0,4 s, in die tijd kwetsbaar). |
+| **Kontje** | Hoger dan 1,6 m kan alleen samen. Sta naast de rand, je maat springt van je handen af en komt 2,4 m hoog. Zo vind je in co-op de geheime plekken. |
+| **Eraf** | Stap eraf, of ↓ + J om door een luifel naar beneden te zakken. |
+| **Luifels** | Eenrichting: van onderen spring je erdoor. De luifels van de markt veren als een trampoline. |
+| **Trappen en hellingen** | Gewoon lopen: de bult van een brug, de treden van het museum, een roltrap die meeloopt. |
+| **Bewegende vloeren** | Boot, trein, tram, kraanhaak: je beweegt mee. Wie van iets bewegends springt, houdt die snelheid. |
+| **Vallen** | Tot 1,5 m land je gewoon; tot 3 m struikel je; daarboven ga je omver met wat schade. Water: plons. |
+| **Vechten in de hoogte** | Wie hoger staat heeft de duik; wie lager staat de lanceerder die omhoog raakt. Wie je van een richel slaat, valt, en dat geeft een bonus (KLABAM!). Vijanden springen van richels naar beneden als ze opkomen. |
+
+**Waar je ergens op móét om verder te komen:**
+
+| Stage | Wat |
+|---|---|
+| 1 Museumplein | De treden en het terras van het museum, de rand van de vijver, het dak van een cateringwagen van het gala. |
+| 2 Leidseplein | Over een stilstaande tram heen (de bovenleiding vonkt). De trap naar beneden, de club in. Het podium van de DJ, via de speakertorens. |
+| 3 Grachten | De kadetrap af naar een steiger, en **van de kade op de rondvaartboot springen terwijl hij vertrekt**. Van woonbootdak naar woonbootdak. |
+| 4 Markt | Over de kramen, via de verende luifels; de stapels kaas; de berg gestolen fietsen, die schuift als je erop staat. |
+| 5 Centraal | De hellingen en het dubbele fietsenrek van de stalling, de roltrappen, **op de trein springen voor hij vertrekt**, en de gaten tussen de wagons. |
+| 6 Haven | Containerstapels als trappen, de loopplank van het schip, de kraan. |
+
+---
+
 ## 6. Samen
 
 Co-op moet meer zijn dan vier mensen die naast elkaar vechten.
@@ -179,9 +226,111 @@ Co-op moet meer zijn dan vier mensen die naast elkaar vechten.
   doet veel schade en is grappig.
 - **Overeind helpen.** Druk A naast een gevallen maat en hij staat direct op, een
   moment onkwetsbaar.
+- **Kontje.** Sta naast een hoge rand en je maat springt van je handen af, hoger dan hij
+  alleen zou komen (zie §5b).
 - **De bitterbal** van Oma Joke.
 - **Elkaar raken** doet geen schade (behalve op HARD), maar duwt wel. Dat is chaos zonder
   frustratie.
+
+---
+
+## 6b. Bazen: elk een eigen spel
+
+Een baas is geen vijand met meer leven. Elke baas heeft:
+
+- **één regel** die verandert hoe je speelt, en die je moet doorzien
+- **een arena** die meedoet, vaak met hoogte
+- **een beeldmoment** waar je een screenshot van wilt maken
+- **fasen**, elk met een duidelijke aanzet voor elke aanval
+- een gevecht dat werkt met één tot vier spelers (meer leven en hulpjes, nooit meer
+  onontwijkbare aanvallen)
+- **een einde om om te lachen**
+
+### Tussenbaas: Grote Gerrit, de fietsengooier (de kade)
+- **De regel:** hij rukt fietsen uit de rekken en gooit ze in een boog. Waar ze landen
+  zie je aan de schaduw. Hoe meer je hém tegen de rekken slaat, hoe sneller ze leeg
+  zijn; met lege rekken is hij gewoon een grote man.
+- **Beeld:** fietsen die door de lucht tollen en wielen die eraf springen.
+- **Einde:** hij wordt aan zijn jas aan een fietsenrek vastgezet.
+
+### Stage 1: Bolle Gijs en de gouden lijst
+- **De regel:** hij draagt de lege vergulde lijst van de Nachtwacht. Van voren is dat
+  een schild, en hij zwaait er breed mee.
+  - Je moet achter hem komen, of hem met worpen de lijst uit handen slaan.
+  - In de fietspassage komen golven fietsers, aangekondigd door bellen. Lok hem in die
+    stroom en hij wankelt.
+- **Fase 2:** de lijst breekt; hij gaat los, sneller en bozer.
+- **Beeld:** het goud van de lijst in het lamplicht; bij het breken stuift er
+  bladgoud door de tunnel.
+- **Einde:** de lijst valt over hem heen en blijft om zijn nek hangen. *"Bolle Gijs,
+  olieverf op doek."*
+
+### Stage 2: DJ Dropje, alles op de maat
+- **De regel:** de muziek heeft een tempo, en dat tempo zit in de simulatie. Zijn aanvallen
+  landen op de tel.
+  - De dansvloer licht een tel van tevoren op waar de volgende bas-drop inslaat.
+  - Wie zelf op de tel slaat, doet meer schade: OP DE MAAT!
+- **Hoogte:** hij staat hoog in zijn DJ-hokje, en je komt er via de speakertorens.
+  Basgolven duwen je eraf.
+- **Fase 2, de drop:** het licht gaat uit, alleen UV. Wat wit is gloeit paars, en je ziet de
+  vijanden aan hun witte strepen. Stroboscoop.
+- **Beeld:** lasers door de rook, UV, stroboscoop. Stroboscoop en flitsen kun je dempen
+  ([#73](https://github.com/markclausing/webfight/issues/73)).
+- **Einde:** de naald krast, de muziek stopt, de zaal joelt hem uit.
+
+### Stage 3: Schipper Sjors, het schommelende dek
+- **De regel:** het dek beweegt.
+  - Als hij stampt, helt de boot over en glijdt iedereen naar de lage kant, naar het
+    water. Houd je vast aan de reling of de plantenbakken.
+  - Zijn anker aan een ketting zwaait in een boog, met een schaduw op het dek als
+    aankondiging. Het kan een speler haken en binnenhalen; rammen om los te komen.
+  - Er gaan lage bruggen over: bukken, of je ligt in de gracht. Hij bukt ook, behalve als
+    je hem op het verkeerde moment raakt.
+- **Hoogte:** het dak van zijn woonboot, met de plantenbakken, en het dek eronder.
+- **Beeld:** een brug vol lampjes die over het gevecht schuift, en water dat over het dek
+  slaat.
+- **Einde:** hij raakt verstrikt in zijn eigen ankerketting en gaat met anker en al
+  overboord. Bellen.
+
+### Stage 4: Tante Tang, de bakfiets en de fietsenberg
+- **De regel:** ze rijdt rondjes over het marktplein op haar bakfiets, en zolang ze rijdt is ze
+  niet te raken.
+  - Je krijgt haar eraf door een Goudse kaas voor haar wielen te rollen, of door
+    haar een kraam in te lokken.
+  - Te voet heeft ze een kniptang van een meter, die grijpt van ver.
+- **Fase 2:** ze klimt op de berg gestolen fietsen en gooit fietsen naar beneden. Je klimt
+  haar achterna over een berg die verschuift.
+- **Beeld:** de fietsenberg die aan het eind instort in een lawine van fietsen en bellen.
+- **Einde:** bedolven; alleen de kniptang steekt nog uit de berg.
+
+### Stage 5: De Controleurs, de tweeling op de trein
+- **De regel:** ze zijn met z'n tweeën en werken samen.
+  - De een pakt je vast ("Kaartje!"), de ander slaat.
+  - Gaat er een neer, dan heeft de ander acht seconden om hem overeind te helpen
+    ("Collega!"). Je moet ze allebei binnen dat venster neerkrijgen: verdeel het werk.
+- **De arena:** het dak van de rijdende nachttrein.
+  - Seinen kondigen portalen aan: rood licht betekent bukken.
+  - Er zijn gaten tussen de wagons.
+  - Een tunnel maakt het donker, op de langsflitsende lampen na.
+- **Beeld:** wind en snelheidsstrepen. De stroomafnemer vonkt blauwwit en verlicht alles in
+  flitsen.
+- **Einde:** het laatste portaal veegt ze allebei van het dak. *"Volgende station…"*
+
+### Stage 6: Maurits van der Gelt, drie fasen tot de dageraad
+1. **Op het dek: het duel.** Een hellebaard met een lang bereik, een musket van afstand
+   (de kruitdamp neemt het zicht weg). Zijn zware stoten zijn te **pareren**: slaan op
+   precies het goede moment, en hij wankelt (PAREER!). De enige baas die je beloont voor
+   precieze timing.
+2. **De kraan.** Hij klimt in de cabine en bestuurt de kraan.
+   - Containers zwaaien door de arena, met hun schaduw als aankondiging.
+   - Sommige vallen en worden een nieuw platform.
+   - Jullie klimmen de containerstapels op, onder vuur, naar de kraan.
+3. **Op de giek, bij dageraad.** Hoog boven het IJ komt de zon op. Alles wordt goud (de
+   Gouden Eeuw, eindelijk). Het doek bungelt aan de haak.
+- **Beeld:** de zonsopgang. Silhouetten tegen de lucht, lange schaduwen, meeuwen, en de
+  laatste klap in slow motion met de zon die erdoorheen breekt.
+- **Einde:** hij valt in het IJ (PLONS!) en de politieboot vist hem op. Een speler vangt het
+  doek. Daarna het tableau.
 
 ---
 
