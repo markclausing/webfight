@@ -62,6 +62,7 @@ export function addFighter(s, kind, { seat = -1, x = 0, z = 0, face = 1, mode = 
     heldBy: 0,
     knees: 0,
     thrown: false,
+    flung: false,
     thrower: 0,
     throwDamage: 0,
     vaultFrom: 0,

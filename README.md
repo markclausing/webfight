@@ -15,8 +15,10 @@ middle of a brawl and the city carrying on round them - and **the sandbox**, whe
 Dex fights training dummies on the wet kade so the fighting can be tuned until it
 feels right before anything else is built on it.
 
-In the sandbox: W A S D to walk (tap twice to run), J to attack (four in rhythm is
-the combo; forward on the third launches), K to jump. Walk into a dummy - along
+In the sandbox: W A S D to walk (tap twice to run), J to attack - four in rhythm
+are jab, cross, elbow and a roundhouse kick; forward on the third is an uppercut
+that launches, forward on the fourth a front kick that sends him into his mates;
+back and J is an elbow behind you, and J again a back kick. K to jump. Walk into a dummy - along
 the street or in depth - to take hold of him: J knees, the third knee or a
 direction with J throws him into the others, K vaults over him. 1 adds a dummy,
 2 makes them stand, walk or fight back, B shows the hitboxes, P pauses, N steps

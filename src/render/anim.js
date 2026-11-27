@@ -32,6 +32,7 @@ const on = (over) => ({ ...G, ...over });
 
 export const MOVE_POSES = {
   jab1: {
+    limb: 'handL',
     wind: on({ upperArmL: [-0.55, 0, 0.3], foreArmL: [-2.1, 0, 0], spine: [0.05, 0.22, 0], hips: [0, -0.15, 0] }),
     hit: on({
       hips: [0, -0.45, 0], spine: [0.12, -0.3, 0], chest: [0.05, -0.18, 0], neck: [-0.05, 0.3, 0], head: [0, 0.3, 0],
@@ -40,31 +41,64 @@ export const MOVE_POSES = {
     }),
   },
   jab2: {
+    limb: 'handR',
     wind: on({ upperArmR: [-0.2, 0, -0.45], foreArmR: [-2.25, 0, 0], hips: [0, -0.4, 0], spine: [0.05, -0.2, 0] }),
     hit: { ...POSES.punch, browL: G.browL, browR: G.browR },
   },
-  hook: {
-    wind: on({ hips: [0, 0.3, 0], spine: [0.05, 0.4, 0], upperArmL: [-0.5, 0, 0.95], foreArmL: [-1.75, 0, 0] }),
+  // The third: stepping in, the rear elbow driven up through the jaw.
+  elbow: {
+    limb: 'foreArmR',
+    wind: on({
+      hips: [0, -0.5, 0], spine: [0.08, -0.4, 0], chest: [0.04, -0.2, 0], neck: [0, 0.45, 0], head: [0, 0.3, 0],
+      upperArmR: [-0.35, 0, -0.7], foreArmR: [-2.45, 0, 0], handR: [0.3, 0, 0],
+      thighL: [-0.45, 0, 0.06], shinL: [0.55, 0, 0], thighR: [0.35, 0, -0.06], shinR: [0.4, 0, 0], footR: [-0.6, 0, 0],
+    }),
     hit: on({
-      hips: [0, -0.55, 0], spine: [0.12, -0.5, 0], chest: [0.05, -0.3, 0], neck: [0, 0.4, 0], head: [0, 0.35, 0],
-      upperArmL: [-0.35, 0, 1.4], foreArmL: [-1.55, 0, 0], handL: [0, 0, 0],
-      thighL: [-0.45, 0, 0.05], shinL: [0.5, 0, 0], thighR: [0.3, 0, -0.05], shinR: [0.3, 0, 0], footR: [-0.5, 0, 0],
+      hipsDrop: 0.1,
+      hips: [0, 0.55, 0], spine: [0.22, 0.45, 0], chest: [0.08, 0.25, 0], neck: [-0.1, -0.55, 0], head: [-0.05, -0.4, 0],
+      upperArmR: [-2.0, 0, 0.3], foreArmR: [-2.6, 0, 0], handR: [0.3, 0, 0],
+      upperArmL: [-0.6, 0, 0.55], foreArmL: [-2.1, 0, 0],
+      thighL: [-0.8, 0, 0.05], shinL: [0.8, 0, 0], footL: [0.05, 0, 0], thighR: [0.55, 0, -0.05], shinR: [0.15, 0, 0], footR: [-0.65, 0, 0],
+      jaw: [0.16, 0, 0],
     }),
   },
-  finisher: {
+  // The fourth: the rear leg round at chest height, hips turned right through.
+  roundhouse: {
+    limb: 'footR', plant: ['L'],
     wind: on({
-      hips: [0, -0.45, 0], spine: [-0.12, -0.55, 0], chest: [0, -0.25, 0], head: [0, 0.4, 0],
-      upperArmR: [0.35, 0, -0.95], foreArmR: [-1.45, 0, 0], upperArmL: [-1.1, 0, 0.4], foreArmL: [-1.2, 0, 0],
-      thighL: [-0.25, 0, 0.08], shinL: [0.35, 0, 0], thighR: [0.15, 0, -0.08], shinR: [0.45, 0, 0], footR: [-0.4, 0, 0],
+      hips: [0, 0.3, 0], spine: [0.02, 0.25, 0], neck: [0, -0.3, 0], head: [0, -0.2, 0],
+      thighR: [-1.05, 0, -0.55], shinR: [2.05, 0, 0], footR: [0.45, 0, 0],
+      thighL: [-0.12, 0, 0.06], shinL: [0.35, 0, 0], footL: [0.05, 0, 0],
+      upperArmL: [-0.9, 0, 0.5], foreArmL: [-1.8, 0, 0], upperArmR: [-0.2, 0, -0.5], foreArmR: [-1.9, 0, 0],
     }),
     hit: on({
-      hips: [0, 0.55, 0], spine: [0.48, 0.45, 0], chest: [0.12, 0.25, 0], neck: [-0.35, -0.4, 0], head: [-0.25, -0.35, 0],
-      upperArmR: [-1.95, 0, 0.3], foreArmR: [-0.25, 0, 0], handR: [0.2, 0, 0], upperArmL: [0.4, 0, 0.6], foreArmL: [-1.2, 0, 0],
-      thighL: [-0.85, 0, 0.1], shinL: [0.85, 0, 0], footL: [0, 0, 0], thighR: [0.62, 0, -0.1], shinR: [0.18, 0, 0], footR: [-0.65, 0, 0],
+      hips: [0, 0.85, 0.12], spine: [-0.45, 0.35, 0.18], chest: [-0.12, 0.15, 0], neck: [0.3, -0.75, 0], head: [0.2, -0.5, 0],
+      thighR: [-1.95, 0, -0.85], shinR: [0.08, 0, 0], footR: [0.65, 0, 0],
+      thighL: [-0.05, 0, 0.1], shinL: [0.3, 0, 0], footL: [0.1, 0, 0],
+      upperArmL: [-0.35, 0, 1.05], foreArmL: [-1.1, 0, 0], upperArmR: [0.55, 0, -0.75], foreArmR: [-1.0, 0, 0],
       jaw: [0.18, 0, 0],
     }),
   },
-  launcher: {
+  // Forward on the fourth: knee up, and the sole of the foot through his chest.
+  frontKick: {
+    limb: 'footR', plant: ['L'],
+    wind: on({
+      hips: [0, 0, 0], spine: [0.05, 0.05, 0],
+      thighR: [-1.75, 0, -0.04], shinR: [2.2, 0, 0], footR: [0.2, 0, 0],
+      thighL: [-0.15, 0, 0.06], shinL: [0.4, 0, 0], footL: [0.05, 0, 0],
+    }),
+    hit: on({
+      hipsDrop: 0.04,
+      hips: [-0.2, 0.1, 0], spine: [-0.45, 0.05, 0], chest: [-0.12, 0, 0], neck: [0.32, 0, 0], head: [0.25, 0, 0],
+      thighR: [-1.8, 0, -0.04], shinR: [0.04, 0, 0], footR: [0.1, 0, 0],
+      thighL: [-0.05, 0, 0.06], shinL: [0.35, 0, 0], footL: [0.1, 0, 0],
+      upperArmL: [-0.9, 0, 0.45], foreArmL: [-1.85, 0, 0], upperArmR: [-0.1, 0, -0.65], foreArmR: [-1.9, 0, 0],
+      jaw: [0.18, 0, 0],
+    }),
+  },
+  // Forward on the third: the uppercut, from a crouch.
+  uppercut: {
+    limb: 'handR',
     wind: on({
       spine: [0.45, 0.25, 0], chest: [0.15, 0, 0], upperArmR: [-0.15, 0, -0.35], foreArmR: [-2.05, 0, 0],
       thighL: [-0.75, 0, 0.1], shinL: [1.35, 0, 0], footL: [-0.6, 0, 0], thighR: [-0.35, 0, -0.1], shinR: [1.25, 0, 0], footR: [-0.9, 0, 0],
@@ -76,14 +110,33 @@ export const MOVE_POSES = {
       jaw: [0.16, 0, 0],
     }),
   },
-  back: {
+  // Back and attack: the elbow behind.
+  backElbow: {
+    limb: 'foreArmL',
     wind: on({ upperArmL: [-0.95, 0, 0.3], foreArmL: [-2.1, 0, 0], spine: [0.05, 0.25, 0] }),
     hit: on({
       spine: [0.05, -0.45, 0], chest: [0, -0.25, 0], neck: [0, 0.6, 0], head: [0, 0.6, 0],
       upperArmL: [1.0, 0, 0.35], foreArmL: [-2.25, 0, 0],
     }),
   },
+  // And again behind: a mule kick, bent forward, looking back over the shoulder.
+  backKick: {
+    limb: 'footR', plant: ['L'],
+    wind: on({
+      spine: [0.4, -0.2, 0], neck: [-0.2, -0.7, 0], head: [-0.1, -0.5, 0],
+      thighR: [-1.05, 0, -0.05], shinR: [2.1, 0, 0], footR: [0.3, 0, 0],
+      thighL: [-0.3, 0, 0.06], shinL: [0.55, 0, 0], footL: [0.1, 0, 0],
+    }),
+    hit: on({
+      hips: [0.25, -0.1, 0], spine: [0.8, -0.15, 0], chest: [0.2, 0, 0], neck: [-0.6, -0.65, 0], head: [-0.4, -0.5, 0],
+      thighR: [1.45, 0, -0.08], shinR: [0.12, 0, 0], footR: [0.3, 0, 0],
+      thighL: [-0.35, 0, 0.06], shinL: [0.5, 0, 0], footL: [0.15, 0, 0],
+      upperArmL: [-1.0, 0, 0.4], foreArmL: [-1.3, 0, 0], upperArmR: [-0.8, 0, -0.45], foreArmR: [-1.5, 0, 0],
+      jaw: [0.2, 0, 0],
+    }),
+  },
   dash: {
+    limb: 'handR',
     wind: on({ spine: [0.3, 0, 0], upperArmR: [0.4, 0, -0.5], foreArmR: [-1.6, 0, 0] }),
     hit: on({
       hips: [0.2, 0.3, 0], spine: [0.55, 0.3, 0], chest: [0.1, 0.1, 0], neck: [-0.5, 0, 0], head: [-0.4, 0, 0],
@@ -95,6 +148,7 @@ export const MOVE_POSES = {
   // In the air: the knee chambered, then the leg snapped out straight with the
   // other tucked under, guard up - not arms everywhere.
   jumpKick: {
+    limb: 'footR',
     wind: on({
       spine: [0.1, 0, 0], thighR: [-1.3, 0, 0.02], shinR: [2.05, 0, 0], footR: [0.3, 0, 0],
       thighL: [-0.95, 0, 0.1], shinL: [1.85, 0, 0], footL: [0.2, 0, 0],
@@ -109,6 +163,7 @@ export const MOVE_POSES = {
     }),
   },
   flyingKick: {
+    limb: 'footR',
     wind: on({ thighR: [-1.2, 0, 0], shinR: [2.0, 0, 0], thighL: [-0.95, 0, 0.1], shinL: [1.85, 0, 0], spine: [-0.1, 0, 0] }),
     // The look-dev pose, without its lift: in the game the simulation says how high.
     hit: {
@@ -119,6 +174,7 @@ export const MOVE_POSES = {
     },
   },
   dive: {
+    limb: 'foreArmR',
     wind: on({ spine: [0.2, 0, 0], upperArmR: [-2.2, 0, -0.3], foreArmR: [-1.8, 0, 0], thighL: [-0.9, 0, 0], shinL: [1.6, 0, 0], thighR: [-0.9, 0, 0], shinR: [1.6, 0, 0] }),
     hit: on({
       root: [0.55, 0, 0], spine: [0.6, 0, 0], chest: [0.2, 0, 0], neck: [-0.6, 0, 0], head: [-0.5, 0, 0],
@@ -128,6 +184,7 @@ export const MOVE_POSES = {
     }),
   },
   swing: {
+    limb: 'handR',
     wind: on({
       hips: [0, -0.5, 0], spine: [-0.1, -0.6, 0], head: [0, 0.4, 0],
       upperArmR: [0.5, 0, -1.1], foreArmR: [-1.5, 0, 0], upperArmL: [-0.9, 0, 0.5], foreArmL: [-1.0, 0, 0],
@@ -149,6 +206,7 @@ const pull = { upperArmL: [-0.95, 0, 0.14], foreArmL: [-0.95, 0, 0], upperArmR: 
 
 export const GRIP_POSES = {
   knee: {
+    limb: 'shinR',
     wind: { ...HOLDING, spine: [0.08, 0, 0], thighR: [0.4, 0, -0.08], shinR: [0.5, 0, 0], footR: [-0.5, 0, 0] },
     hit: {
       ...HOLDING, ...pull, spine: [0.38, 0, 0], hips: [0.1, 0, 0],
@@ -254,6 +312,17 @@ export function blend(a, b, t) {
     out[k] = [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t];
   }
   return out;
+}
+
+/** The limb that leaves a smear on this move, or null. */
+export function strikingLimb(name) {
+  return (MOVE_POSES[name] || GRIP_POSES[name])?.limb || null;
+}
+
+/** Which feet a fighter stands on right now: a kick stands on one. */
+export function plantFor(f) {
+  if (f.act !== 'move') return ['L', 'R'];
+  return MOVE_POSES[f.move]?.plant || ['L', 'R'];
 }
 
 /** An attack at frame `mt`, from its keyframes and the move's own timing. */

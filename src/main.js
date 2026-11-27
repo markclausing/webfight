@@ -14,8 +14,9 @@
 import * as THREE from 'three';
 import { Renderer, guessQuality } from './render/renderer.js';
 import { buildKade } from './render/kade.js';
-import { frameFight } from './render/camera.js';
+import { frameFight, FIGHT } from './render/camera.js';
 import { FighterView } from './render/views.js';
+import { strikingLimb } from './render/anim.js';
 import { HitFx } from './render/hitfx.js';
 import { DebugBoxes } from './render/debug.js';
 import { Soundscape } from './render/life.js';
@@ -42,6 +43,10 @@ export class Game {
     this.input.attach();
     this.sound = new Soundscape();
     this.fx = new HitFx(this.scene);
+    // The camera's lean in on a heavy blow: how far, for how long, towards where.
+    this.zoom = 0;
+    this.zoomHold = 0;
+    this.zoomX = 0;
     this.debug = new DebugBoxes(this.scene, debugLayer);
     this.views = new Map();
     this.acc = 0;
@@ -84,8 +89,16 @@ export class Game {
       this.fx.hit(ev, dir);
       this.views.get(ev.v)?.struck(ev);
       this.sound.hit(ev.power, pan(ev.v));
+      if (ev.power >= 3) {
+        this.zoom = 1;
+        this.zoomHold = 0.12;
+        this.zoomX = ev.x / M;
+      } else if (ev.power === 2 && this.zoom < 0.35) {
+        this.zoom = 0.35;
+        this.zoomX = ev.x / M;
+      }
     } else if (ev.type === 'swing') {
-      this.sound.swing(MOVES[ev.move]?.power ?? 1, pan(ev.id));
+      this.sound.swing(MOVES[ev.move]?.power ?? 1, pan(ev.id), strikingLimb(ev.move)?.startsWith('foot'));
     } else if (ev.type === 'throw') {
       this.sound.swing(3, pan(ev.id));
     } else if (ev.type === 'grab') {
@@ -94,6 +107,9 @@ export class Game {
       this.sound.thud(false, pan(ev.id));
     } else if (ev.type === 'down' || ev.type === 'bounce') {
       this.sound.thud(true, pan(ev.id));
+      // Flat on the wet stones: the water goes up round him.
+      const f = byId(ev.id);
+      if (f) this.fx.splash(f.x / M, f.z / M, ev.type === 'bounce' ? 1 : 0.6);
     }
     this.onEvent?.(ev);
   }
@@ -116,6 +132,17 @@ export class Game {
         this.views.delete(id);
       }
     }
+  }
+
+  /**
+   * Pose every figure for one tick without drawing: for jumping straight to a
+   * tick, so the last few frames before it still leave their smears.
+   */
+  poseOnly() {
+    this.syncViews();
+    this.time += DT;
+    frameFight(this.camera, this.viewCur);
+    for (const f of this.state.fighters) this.views.get(f.id)?.update(f, 1, this.time, DT, this.camera, DT);
   }
 
   /** Start the fight again from nothing, same seed. */
@@ -144,11 +171,17 @@ export class Game {
     }
     if (n === MAX_STEPS) this.acc = 0;
     const alpha = this.paused ? 1 : this.acc / DT;
-    for (const f of this.state.fighters) this.views.get(f.id)?.update(f, alpha, this.time, dt);
+    // The fight's own clock stops when the fight is paused (the rain does not).
+    const fightDt = this.paused ? 0 : dt * this.speed;
+    for (const f of this.state.fighters) this.views.get(f.id)?.update(f, alpha, this.time, dt, this.camera, fightDt);
     this.fx.update(dt);
 
     const viewX = this.viewPrev + (this.viewCur - this.viewPrev) * alpha;
-    frameFight(this.camera, viewX);
+    // A heavy blow pulls the camera in towards it for a moment.
+    const z = this.zoom;
+    frameFight(this.camera, viewX + (this.zoomX - viewX) * 0.2 * z, { width: FIGHT.width * (1 - 0.09 * z) });
+    this.zoom = Math.max(0, this.zoom - dt * (this.zoomHold > 0 ? 0 : 4));
+    this.zoomHold = Math.max(0, this.zoomHold - dt);
     this.camera.position.add(this.fx.shake);
     this.camera.updateMatrixWorld();
     this.kade.unmirrored.length = 0;

@@ -36,9 +36,11 @@ Richting plus knop geeft variatie zonder meer knoppen:
 
 | Invoer | Wat | Waarom het erin zit |
 |---|---|---|
-| A, A, A, A | **De combo.** De laatste klap gooit om. | Het ritme van het hele spel. |
-| → + A op de 3e klap | **De lanceerder**: ze gaan omhoog. | Een keuze midden in de combo: omverslaan of de lucht in voor een juggle. |
-| ← + A | **Achterwaartse klap.** | Omsingeld zijn is het hele genre; dit is je antwoord. |
+| A, A, A, A | **De combo**: jab, directe, elleboog, roundhouse-trap. De laatste gooit om. | Het ritme van het hele spel, en vanzelf afwisseling: vuisten, elleboog, been. |
+| → + A als 3e klap | **Uppercut**: hij gaat omhoog. | Een keuze midden in de combo: omverslaan of de lucht in voor een juggle. |
+| → + A als 4e klap | **Doortrap**: hij vliegt laag en ver, en neemt zijn maten mee. | Kiezen wie je waarheen trapt. |
+| ← + A, A | **Elleboog naar achter**, en bij raak **een trap naar achter** die omgooit. | Omsingeld zijn is het hele genre; dit is je antwoord. |
+| zware klap (finisher, trap) | **Wie wegvliegt, gooit om wie hij raakt.** | Eén goede trap ruimt een rij op. |
 | →→ | **Rennen.** | Afstand overbruggen, en de opmaat tot: |
 | rennen + A | **Dash-aanval**, gooit om. | Een groep openbreken. |
 | J, dan A | **Sprongtrap.** Met → erbij een vliegende trap die omgooit. | Van buiten het gedrang naar binnen. |

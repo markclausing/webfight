@@ -225,6 +225,7 @@ function update(s, stage, f, mask) {
       if (f.y + f.vy <= ground && f.vy < 0) {
         f.y = ground;
         if (f.thrown) landThrown(s, f);
+        f.flung = false;
         // One bounce off the paving, then down.
         if (f.bounce && f.vy < -260) {
           f.vy = idiv(-f.vy * 35, 100);
@@ -302,7 +303,7 @@ function toStand(f) {
 /** The first move from standing: depends on running and on which way you push. */
 function groundMove(f, dirX) {
   if (f.run) return 'dash';
-  if (dirX && dirX === -f.face) return 'back';
+  if (dirX && dirX === -f.face) return 'backElbow';
   if (f.kind === 'dummy') return 'swing';
   return 'jab1';
 }
@@ -560,9 +561,10 @@ function startJump(s, f, k, dirX, dirZ) {
 // --- hits ------------------------------------------------------------------------------
 
 function resolveHits(s) {
-  // A thrown body is a hitbox: it bowls over anybody of its own side in its way.
+  // A thrown body is a hitbox: it bowls over anybody of its own side in its
+  // way - and so is one sent flying by a heavy blow.
   for (const b of s.fighters) {
-    if (!b.thrown || b.act !== 'air') continue;
+    if ((!b.thrown && !b.flung) || b.act !== 'air') continue;
     const kb = KINDS[b.kind];
     for (const v of s.fighters) {
       if (v === b || v.team !== b.team || v.ko || v.invuln > 0 || v.heldBy) continue;
@@ -665,6 +667,12 @@ function hit(s, a, v, mv) {
     v.vz = 0;
     v.bounce = react === 'knockdown';
     if (react === 'launch') v.juggle = Math.max(v.juggle, 1);
+    // A heavy blow flings him: he bowls over whoever he flies into.
+    if (react === 'knockdown' && mv.power >= 3) {
+      v.flung = true;
+      v.thrower = a.id;
+      v.victims = [];
+    }
   }
   a.combo = s.tick - a.comboT <= 90 ? a.combo + 1 : 1;
   a.comboT = s.tick;

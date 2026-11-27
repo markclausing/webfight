@@ -18,6 +18,8 @@
  *   next, cancel                  the next link of a chain, and from which frame
  *                                 it may start - only if this one hit
  *   forward                       the link instead, if forward is held
+ *                                 (knockdowns of power 3 fling the body: it bowls
+ *                                 over whoever it flies into)
  *   lunge                         how far the move carries you forward
  *   air                           an air attack: active until you land
  */
@@ -62,24 +64,38 @@ export const MOVES = {
     stun: 18, push: 0.15, box: [0.15, 0.8, 1.15, 1.65], lunge: 0.06, next: 'jab2', cancel: 6,
   }),
   jab2: move('jab2', {
-    startup: 4, active: 2, recovery: 10, damage: 4, hitstop: 4, power: 1,
-    stun: 18, push: 0.15, box: [0.15, 0.82, 1.15, 1.65], lunge: 0.06, next: 'hook', cancel: 6,
+    startup: 4, active: 2, recovery: 10, damage: 4, hitstop: 5, power: 1,
+    stun: 18, push: 0.15, box: [0.15, 0.82, 1.15, 1.65], lunge: 0.08, next: 'elbow', forward: 'uppercut', cancel: 6,
   }),
-  hook: move('hook', {
-    startup: 6, active: 3, recovery: 14, damage: 7, hitstop: 6, power: 2,
-    stun: 22, push: 0.3, box: [0.1, 0.8, 1.05, 1.65], lunge: 0.1, next: 'finisher', forward: 'launcher', cancel: 9,
+  // The third: stepping in with an elbow across the jaw.
+  elbow: move('elbow', {
+    startup: 6, active: 3, recovery: 14, damage: 7, hitstop: 8, power: 2,
+    stun: 24, push: 0.3, box: [0.05, 0.72, 1.15, 1.75], lunge: 0.09, next: 'roundhouse', forward: 'frontKick', cancel: 9,
   }),
-  finisher: move('finisher', {
-    startup: 8, active: 4, recovery: 22, damage: 12, hitstop: 10, power: 3,
-    react: 'knockdown', fly: { dist: 2.0, height: 0.55 }, box: [0.15, 0.95, 0.9, 1.7], lunge: 0.25,
+  // The fourth: a roundhouse kick that puts him down and sends him sliding.
+  roundhouse: move('roundhouse', {
+    startup: 9, active: 4, recovery: 22, damage: 13, hitstop: 12, power: 3,
+    react: 'knockdown', fly: { dist: 2.6, height: 0.6 }, box: [0.15, 1.05, 0.95, 1.8], lunge: 0.2,
   }),
-  launcher: move('launcher', {
-    startup: 7, active: 4, recovery: 20, damage: 10, hitstop: 8, power: 2,
-    react: 'launch', launch: 1.4, box: [0.05, 0.8, 0.9, 2.0], lunge: 0.12,
+  // Forward on the fourth: a straight kick to the chest, and he flies low and
+  // far, into whoever is behind him.
+  frontKick: move('frontKick', {
+    startup: 8, active: 4, recovery: 20, damage: 12, hitstop: 12, power: 3,
+    react: 'knockdown', fly: { dist: 3.8, height: 0.35 }, box: [0.15, 1.1, 0.75, 1.5], lunge: 0.15,
   }),
-  back: move('back', {
-    startup: 5, active: 3, recovery: 14, damage: 6, hitstop: 5, power: 1,
-    stun: 20, push: 0.6, box: [-0.85, -0.1, 1.0, 1.6],
+  // Forward on the third: the uppercut, and he goes up for a juggle.
+  uppercut: move('uppercut', {
+    startup: 7, active: 4, recovery: 20, damage: 10, hitstop: 10, power: 3,
+    react: 'launch', launch: 1.5, box: [0.05, 0.8, 0.9, 2.0], lunge: 0.14,
+  }),
+  // Back and attack: an elbow behind you, and on a hit, a kick after it.
+  backElbow: move('backElbow', {
+    startup: 5, active: 3, recovery: 14, damage: 6, hitstop: 6, power: 1,
+    stun: 22, push: 0.25, box: [-0.78, -0.05, 1.05, 1.7], next: 'backKick', cancel: 8,
+  }),
+  backKick: move('backKick', {
+    startup: 7, active: 4, recovery: 18, damage: 11, hitstop: 11, power: 3,
+    react: 'knockdown', fly: { dist: 3.0, height: 0.4 }, box: [-1.1, -0.1, 0.65, 1.35],
   }),
   dash: move('dash', {
     startup: 6, active: 8, recovery: 18, damage: 10, hitstop: 8, power: 2,

@@ -6,6 +6,8 @@ import { m } from '../../src/game/units.js';
 const A = BTN.FIRE;
 const J = BTN.SWITCH;
 const R = BTN.RIGHT;
+const L = BTN.LEFT;
+const D = BTN.DOWN;
 
 /** Run a fight for n ticks, with masks from fn(tick) for seat 0; collect events. */
 function run(s, n, fn = () => 0) {
@@ -53,10 +55,10 @@ test('sim: the same buttons give the same fight, and a snapshot replays it', () 
 
 test('combo: four presses in rhythm land the whole chain', () => {
   const { s, d } = sparring();
-  const presses = new Set([2, 10, 18, 28]);
+  const presses = new Set([2, 10, 18, 32]);
   const ev = run(s, 120, (t) => (presses.has(t) ? A : 0));
   const hits = ev.filter((e) => e.type === 'hit').map((e) => e.move);
-  equal(hits.join(','), 'jab1,jab2,hook,finisher', 'the chain');
+  equal(hits.join(','), 'jab1,jab2,elbow,roundhouse', 'the chain');
   assert(['air', 'down', 'getup', 'stand'].includes(d.act), `the dummy went over (${d.act})`);
 });
 
@@ -64,7 +66,7 @@ test('combo: mashing still lands the chain, thanks to the buffer', () => {
   const { s } = sparring();
   const ev = run(s, 120, (t) => (t % 2 === 0 ? A : 0));
   const hits = ev.filter((e) => e.type === 'hit').map((e) => e.move);
-  equal(hits.slice(0, 4).join(','), 'jab1,jab2,hook,finisher', 'the chain');
+  equal(hits.slice(0, 4).join(','), 'jab1,jab2,elbow,roundhouse', 'the chain');
 });
 
 test('combo: a jab into thin air does not chain', () => {
@@ -75,15 +77,39 @@ test('combo: a jab into thin air does not chain', () => {
   assert(swings.filter((x) => x === 'jab1').length >= 2, 'it starts again after the recovery');
 });
 
-test('combo: forward on the third hit launches instead', () => {
+test('combo: forward on the third is the uppercut, and he goes up', () => {
   const { s, d } = sparring();
-  const presses = new Set([2, 10, 18, 28]);
+  const presses = new Set([2, 10, 18]);
   let rose = 0;
-  run(s, 120, (t) => {
+  const ev = run(s, 120, (t) => {
     rose = Math.max(rose, d.y);
-    return (presses.has(t) ? A : 0) | (t >= 26 && t <= 30 ? R : 0);
+    return (presses.has(t) ? A : 0) | (t >= 16 && t <= 20 ? R : 0);
   });
-  assert(rose > m(0.8), `the dummy went up (${rose / 10000} m)`);
+  assert(ev.some((e) => e.type === 'hit' && e.move === 'uppercut'), 'an uppercut');
+  assert(rose > m(0.9), `the dummy went up (${rose / 10000} m)`);
+});
+
+test('combo: forward on the fourth kicks him into his mate behind', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const d = addFighter(s, 'dummy', { x: dex.x + m(0.6), z: dex.z, face: -1 });
+  const mate = addFighter(s, 'dummy', { x: dex.x + m(2.4), z: dex.z, face: -1 });
+  const presses = new Set([2, 10, 18, 32]);
+  const ev = run(s, 140, (t) => (presses.has(t) ? A : 0) | (t >= 30 && t <= 34 ? R : 0));
+  const hits = ev.filter((e) => e.type === 'hit');
+  assert(hits.some((e) => e.move === 'frontKick' && e.v === d.id), `a front kick (${hits.map((e) => e.move)})`);
+  assert(hits.some((e) => e.move === 'bowl' && e.v === mate.id), 'his mate went over with him');
+});
+
+test('combo: back and attack is an elbow behind, and attack again a back kick', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const d = addFighter(s, 'dummy', { x: dex.x - m(0.55), z: dex.z, face: 1 });
+  const ev = run(s, 100, (t) => (t === 2 ? A | L : t === 12 ? A : 0));
+  const hits = ev.filter((e) => e.type === 'hit').map((e) => e.move);
+  equal(hits.join(','), 'backElbow,backKick', 'elbow, kick');
+  assert(d.x < dex.x - m(1.5), `he went flying backwards (${(dex.x - d.x) / 10000} m)`);
+  equal(dex.face, 1, 'Dex still faces forward');
 });
 
 test('moves: a jump goes up a metre and comes down', () => {
@@ -124,9 +150,6 @@ test('training: dummies that fight do not hang the game', () => {
 
 // --- the grip (#12) -----------------------------------------------------------------------
 
-const D = BTN.DOWN;
-const U = BTN.UP;
-const L = BTN.LEFT;
 
 test('grab: walking into a dummy takes hold of him', () => {
   const { s, dex, d } = sparring('stand', 0.9);

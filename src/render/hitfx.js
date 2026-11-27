@@ -101,6 +101,22 @@ export class HitFx {
     this.kickDir = dirX;
   }
 
+  /** Somebody hit the wet stones flat: a ring of water thrown up round him. */
+  splash(x, z, amount = 1) {
+    const d = this.drops;
+    const n = Math.round(40 * amount);
+    for (let i = 0; i < n; i++) {
+      const k = d.next;
+      d.next = (d.next + 1) % d.n;
+      const a = Math.random() * Math.PI * 2;
+      const r = 0.15 + Math.random() * 0.5;
+      d.pos.set([x + Math.cos(a) * r, 0.03, z + Math.sin(a) * r * 0.6], k * 3);
+      const sp = 0.6 + Math.random() * 1.6 * amount;
+      d.vel.set([Math.cos(a) * sp, 1.2 + Math.random() * 2.4 * amount, Math.sin(a) * sp * 0.6], k * 3);
+      d.life[k] = 0.3 + Math.random() * 0.35;
+    }
+  }
+
   update(dt) {
     for (const s of this.sparks) {
       const u = s.userData;

@@ -799,8 +799,8 @@ export class Soundscape {
     src.stop(t + decay + 0.02);
   }
 
-  /** The swish of an arm or a leg going through the air. */
-  swing(power = 1, pan = 0) {
+  /** The swish of an arm or a leg going through the air; a leg is lower and longer. */
+  swing(power = 1, pan = 0, leg = false) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     const t = ctx.currentTime;
@@ -809,17 +809,19 @@ export class Soundscape {
     const f = ctx.createBiquadFilter();
     f.type = 'bandpass';
     f.Q.value = 1.6;
-    f.frequency.setValueAtTime(600 + power * 200, t);
-    f.frequency.exponentialRampToValueAtTime(2400 + power * 400, t + 0.09);
+    const low = leg ? 0.55 : 1;
+    const len = leg ? 1.5 : 1;
+    f.frequency.setValueAtTime((600 + power * 200) * low, t);
+    f.frequency.exponentialRampToValueAtTime((2400 + power * 400) * low, t + 0.09 * len);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.05 + power * 0.025, t + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.14);
+    g.gain.linearRampToValueAtTime(0.05 + power * 0.03, t + 0.04 * len);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.14 * len);
     const p = ctx.createStereoPanner();
     p.pan.value = pan;
     src.connect(f).connect(g).connect(p).connect(this.master);
     src.start(t, Math.random() * 3);
-    src.stop(t + 0.16);
+    src.stop(t + 0.16 * len + 0.02);
   }
 
   /** A blow landing: a thump, a slap, a crack on the heavy ones, and the wet. */
@@ -841,8 +843,20 @@ export class Soundscape {
     o.stop(t + 0.3);
     // The slap of the contact.
     this.noiseHit(t, { freq: 1800, q: 0.7, gain: 0.16 + power * 0.05, decay: 0.05, pan });
-    // A crack on the heavy ones.
-    if (power >= 3) this.noiseHit(t + 0.005, { freq: 3800, q: 1.2, gain: 0.14, decay: 0.09, pan });
+    // A crack on the heavy ones, and a boom under it you feel more than hear.
+    if (power >= 3) {
+      this.noiseHit(t + 0.005, { freq: 3800, q: 1.2, gain: 0.16, decay: 0.09, pan });
+      const b = ctx.createOscillator();
+      b.type = 'sine';
+      b.frequency.setValueAtTime(85, t);
+      b.frequency.exponentialRampToValueAtTime(32, t + 0.32);
+      const bg = ctx.createGain();
+      bg.gain.setValueAtTime(0.55, t);
+      bg.gain.exponentialRampToValueAtTime(0.0005, t + 0.4);
+      b.connect(bg).connect(this.master);
+      b.start(t);
+      b.stop(t + 0.42);
+    }
     // Everybody is soaked: a wet splat under it all.
     this.noiseHit(t + 0.01, { freq: 900, q: 2.5, gain: 0.05 + power * 0.03, decay: 0.18, pan });
   }

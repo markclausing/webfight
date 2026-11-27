@@ -5,7 +5,7 @@
  *
  *   sandbox.html?debug=boxes   start with the hitboxes showing
  *   &quality=low|medium|high|ultra
- *   &demo=1|grab|back|kick|jkick|vault play a scripted fight (for screenshots)
+ *   &demo=1|up|front|back2|grab|back|kick|jkick|vault play a scripted fight (for screenshots)
  *
  * Keys (besides the fight):
  *   1  another dummy        2  dummies: stand / walk / fight      3  start again
@@ -33,8 +33,10 @@ const game = new Game($('view'), {
 function dummies(n = 3) {
   const dex = game.state.fighters[0];
   const near = params.has('demo') ? 0.7 : 1.6;
+  const behind = params.get('demo') === 'back2';
   for (let i = 0; i < n; i++) {
-    addFighter(game.state, 'dummy', { x: dex.x + m(near + i * 1.6), z: i === 0 ? dex.z : m(-0.9 + i * 0.9), face: -1, mode: params.get('mode') || 'stand' });
+    const x = behind && i === 0 ? dex.x - m(0.6) : dex.x + m(near + i * 1.6);
+    addFighter(game.state, 'dummy', { x, z: i === 0 ? dex.z : m(-0.9 + i * 0.9), face: behind && i === 0 ? 1 : -1, mode: params.get('mode') || 'stand' });
   }
 }
 dummies();
@@ -119,8 +121,14 @@ addEventListener('keydown', (e) => {
 if (params.has('demo')) {
   const R = BTN.RIGHT;
   const scripts = {
-    // jab, jab, forward on the third: the launcher.
-    1: [[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [46, BTN.FIRE | R], [47, R]],
+    // jab, cross, elbow, roundhouse.
+    1: [[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [50, BTN.FIRE]],
+    // jab, cross, forward on the third: the uppercut.
+    up: [[20, BTN.FIRE], [28, BTN.FIRE], [35, R, 2], [37, BTN.FIRE | R]],
+    // jab, cross, elbow, forward on the fourth: the front kick into his mate.
+    front: [[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [48, R, 2], [50, BTN.FIRE | R]],
+    // back and attack, and attack again: elbow and back kick at one behind.
+    back2: [[20, BTN.FIRE | BTN.LEFT], [32, BTN.FIRE]],
     // walk into him, knee, knee, and the third throws him into the next one.
     grab: [[1, R, 20], [26, BTN.FIRE], [46, BTN.FIRE], [66, BTN.FIRE]],
     // jump at him and kick.
@@ -140,7 +148,10 @@ if (params.has('demo')) {
 // Jump straight to a tick and hold it there: for looking at one frame of a move.
 if (params.has('at')) {
   const n = Number(params.get('at'));
-  for (let i = 0; i < n; i++) game.tick();
+  for (let i = 0; i < n; i++) {
+    game.tick();
+    if (n - i <= 12) game.poseOnly();
+  }
   game.paused = true;
   panel();
 }

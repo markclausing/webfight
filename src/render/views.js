@@ -11,8 +11,14 @@
 import * as THREE from 'three';
 import { buildFighter } from './fighter.js';
 import { DEX, patser } from './roster.js';
-import { poseFor } from './anim.js';
+import { poseFor, plantFor, strikingLimb } from './anim.js';
+import { Smear } from './smear.js';
+import { MOVES } from '../game/moves.js';
 import { M } from '../game/units.js';
+
+/** Blows that land in the body: he folds over them instead of reeling. */
+const BODY_BLOWS = new Set(['frontKick', 'backKick', 'knee', 'swing', 'dash']);
+const _tip = new THREE.Vector3();
 
 const DUMMIES = [
   ['HENK', '#7a1530', '#f0f0f0'], ['RUUD', '#2a3a7a', '#f0f0f0'], ['KEES', '#1f1f22', '#e8d24a'],
@@ -42,7 +48,10 @@ export class FighterView {
     this.backwards = false;
     this.flash = 0;
     this.shake = 0;
+    this.squash = 0;
     this.hurtHigh = true;
+    this.smear = new Smear(kade.scene);
+    this.smearT = 0;
   }
 
   /** Before a tick: where it was. After: where it is. */
@@ -58,10 +67,12 @@ export class FighterView {
   struck(ev) {
     this.flash = 1;
     this.shake = 0.03 + ev.power * 0.012;
-    this.hurtHigh = ev.move !== 'hook' && ev.move !== 'swing' ? !this.hurtHigh : true;
+    this.hurtHigh = BODY_BLOWS.has(ev.move) ? false : !this.hurtHigh;
+    // Squashed by the blow, for as long as the hit-stop holds him.
+    this.squash = 0.5 + ev.power * 0.25;
   }
 
-  update(f, alpha, time, dt) {
+  update(f, alpha, time, dt, camera, fightDt = dt) {
     this.pos.lerpVectors(this.prev, this.cur, alpha);
     // Walk cycle from the distance actually covered on screen.
     const dx = this.cur.x - this.prev.x;
@@ -84,7 +95,15 @@ export class FighterView {
     if (f.hitstop > 0 && this.shake > 0) sx = Math.sin(time * 90) * this.shake;
     fig.place(this.pos.x + sx, this.pos.z, f.face, 0.35);
     fig.group.position.y = this.pos.y;
-    if (grounded) fig.ground();
+    if (grounded) fig.ground(plantFor(f));
+    // Squash and stretch: wider and shorter for the instant of the blow.
+    const q = this.squash;
+    fig.group.scale.set(1 + 0.09 * q, 1 - 0.07 * q, 1 + 0.09 * q);
+    if (f.hitstop === 0) this.squash = Math.max(0, this.squash - dt * 7);
+    // The smear keeps the fight's time, and holds through the hit-stop: the
+    // frozen frame of a blow landing shows where it came from.
+    if (f.hitstop === 0) this.smearT += fightDt;
+    this.trail(f, this.smearT, camera);
     fig.blob.position.set(this.pos.x, 0.012, this.pos.z);
     const lift = Math.max(0, this.pos.y);
     fig.blob.scale.set(1.25 * (1 / (1 + lift * 0.8)), 0.8 / (1 + lift * 0.8), 1);
@@ -94,7 +113,20 @@ export class FighterView {
     this.material.userData.flash.value = this.flash;
   }
 
+  /** Through the wind-up's last frames and the hit, the striking limb smears. */
+  trail(f, time, camera) {
+    const name = f.move;
+    const limb = name && strikingLimb(name);
+    const mv = limb && MOVES[name];
+    if (mv && f.mt >= mv.startup - 2 && f.mt <= mv.startup + Math.min(mv.active, 6) + 1) {
+      this.fig.bones[limb].getWorldPosition(_tip);
+      this.smear.push(_tip, time, 0.06 + mv.power * 0.045);
+    }
+    if (camera) this.smear.update(time, camera);
+  }
+
   dispose(scene) {
     scene.remove(this.fig.group, this.fig.blob);
+    this.smear.dispose(scene);
   }
 }
