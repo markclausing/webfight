@@ -6,6 +6,10 @@
   "description": "NACHTWACHT: a beat'em up in the browser, one night in Amsterdam, up to four players.",
   "scripts": {
     "start": "node server/dev.js",
+    "test": "node tools/sync-shared.js && node tools/pagecheck.js && node tools/simtest.js",
+    "test:sim": "node tools/simtest.js",
+    "test:page": "node tools/pagecheck.js",
+    "test:shared": "node tools/sync-shared.js",
     "shot": "node tools/shot.js"
   }
 }
