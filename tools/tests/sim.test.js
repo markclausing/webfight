@@ -121,3 +121,90 @@ test('training: dummies that fight do not hang the game', () => {
     for (const k of ['x', 'y', 'z', 'vx', 'vy', 'hp']) assert(Number.isInteger(f[k]), `${k} stayed a whole number`);
   }
 });
+
+// --- the grip (#12) -----------------------------------------------------------------------
+
+const D = BTN.DOWN;
+const U = BTN.UP;
+const L = BTN.LEFT;
+
+test('grab: walking into a dummy takes hold of him', () => {
+  const { s, dex, d } = sparring('stand', 0.9);
+  const ev = run(s, 30, () => R);
+  assert(ev.some((e) => e.type === 'grab'), 'a grab');
+  equal(dex.act, 'grab', 'Dex holds');
+  equal(d.act, 'grabbed', 'the dummy is held');
+});
+
+test('grab: walking into him in depth takes hold too', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const d = addFighter(s, 'dummy', { x: dex.x + m(0.2), z: dex.z + m(0.75), face: -1 });
+  run(s, 40, () => D);
+  equal(d.act, 'grabbed', 'held from the side');
+});
+
+test('grab: knee, knee, and the third is a throw', () => {
+  const { s, d } = sparring('stand', 0.9);
+  run(s, 20, () => R);
+  const presses = new Set([22, 42, 62]);
+  const ev = run(s, 140, (t) => (presses.has(t) ? A : 0));
+  const moves = ev.filter((e) => e.type === 'hit').map((e) => e.move);
+  equal(moves.slice(0, 3).join(','), 'knee,knee,slam', 'two knees and a slam');
+  assert(d.hp < 35 - 5 - 5 - 10, `it hurt (${d.hp})`);
+});
+
+test('grab: a thrown body bowls over the next one', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const d1 = addFighter(s, 'dummy', { x: dex.x + m(0.9), z: dex.z, face: -1 });
+  const d2 = addFighter(s, 'dummy', { x: dex.x + m(2.6), z: dex.z, face: -1 });
+  run(s, 20, () => R);
+  equal(d1.act, 'grabbed', 'held');
+  const ev = run(s, 90, (t) => (t === 22 ? A | R : 0));
+  assert(ev.some((e) => e.type === 'hit' && e.move === 'bowl' && e.v === d2.id), 'the second one was bowled over');
+});
+
+test('grab: back and attack throws him over your shoulder', () => {
+  const { s, dex, d } = sparring('stand', 0.9);
+  run(s, 20, () => R);
+  const x0 = dex.x;
+  run(s, 90, (t) => (t === 22 ? A | L : t === 21 ? L : 0));
+  assert(d.x < x0, `he landed behind (${(d.x - x0) / 10000} m)`);
+});
+
+test('grab: jump vaults over him and keeps hold', () => {
+  const { s, dex, d } = sparring('stand', 0.9);
+  run(s, 20, () => R);
+  run(s, 30, (t) => (t === 22 ? J : 0));
+  equal(dex.act, 'grab', 'still holding');
+  assert(dex.x > d.x, 'on his other side');
+  equal(dex.face, -1, 'facing back at him');
+});
+
+test('grab: let go long enough and he wriggles free', () => {
+  const { s, d } = sparring('stand', 0.9);
+  run(s, 20, () => R);
+  run(s, 140);
+  assert(d.act !== 'grabbed', `free again (${d.act})`);
+});
+
+test('depth: a jab nearly in line still lands', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  addFighter(s, 'dummy', { x: dex.x + m(0.7), z: dex.z + m(0.6), face: -1 });
+  const ev = run(s, 30, (t) => (t === 2 ? A : 0));
+  assert(ev.some((e) => e.type === 'hit'), 'the assist brought it in line');
+});
+
+test('grab: a throw down a row of three bowls the other two over (#12)', () => {
+  const s = createState({ seed: 7 });
+  const dex = s.fighters[0];
+  const row = [0.9, 1.9, 2.8].map((dx) => addFighter(s, 'dummy', { x: dex.x + m(dx), z: dex.z, face: -1 }));
+  run(s, 20, () => R);
+  equal(row[0].act, 'grabbed', 'the first is held');
+  const ev = run(s, 120, (t) => (t === 22 ? A | R : 0));
+  const bowled = new Set(ev.filter((e) => e.type === 'hit' && e.move === 'bowl').map((e) => e.v));
+  assert(bowled.has(row[1].id) && bowled.has(row[2].id), `both bowled (${[...bowled]})`);
+  for (const d of row) assert(d.act === 'down' || d.act === 'air' || d.act === 'getup', `${d.id} went over (${d.act})`);
+});

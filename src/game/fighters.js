@@ -17,6 +17,8 @@ export const KINDS = {
     jump: 790,
     width: m(0.27),
     height: m(1.85),
+    // How far past touching he still takes hold: Bram's arms will be longer.
+    grab: m(0.14),
     moves: 'dex',
   },
   // A training dummy: a patser who stands still, walks, or swings on command.

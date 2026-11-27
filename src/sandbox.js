@@ -5,7 +5,7 @@
  *
  *   sandbox.html?debug=boxes   start with the hitboxes showing
  *   &quality=low|medium|high|ultra
- *   &demo=1                    play a scripted combo (for screenshots)
+ *   &demo=1|grab|back|kick|jkick|vault play a scripted fight (for screenshots)
  *
  * Keys (besides the fight):
  *   1  another dummy        2  dummies: stand / walk / fight      3  start again
@@ -117,7 +117,23 @@ addEventListener('keydown', (e) => {
 
 // A scripted fight, for screenshots and for looking at a move frame by frame.
 if (params.has('demo')) {
-  const script = new Map([[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [46, BTN.FIRE | BTN.RIGHT], [47, BTN.RIGHT]]);
+  const R = BTN.RIGHT;
+  const scripts = {
+    // jab, jab, forward on the third: the launcher.
+    1: [[20, BTN.FIRE], [28, BTN.FIRE], [36, BTN.FIRE], [46, BTN.FIRE | R], [47, R]],
+    // walk into him, knee, knee, and the third throws him into the next one.
+    grab: [[1, R, 20], [26, BTN.FIRE], [46, BTN.FIRE], [66, BTN.FIRE]],
+    // jump at him and kick.
+    kick: [[10, BTN.SWITCH | R], [11, R, 6], [20, BTN.FIRE | R], [21, R, 8]],
+    // straight up, and kick.
+    jkick: [[10, BTN.SWITCH], [22, BTN.FIRE]],
+    // hold him and throw him over your shoulder.
+    back: [[1, R, 20], [26, BTN.FIRE | BTN.LEFT]],
+    // hold him and vault over.
+    vault: [[1, R, 20], [26, BTN.SWITCH]],
+  };
+  const script = new Map();
+  for (const [t, mask, n = 1] of scripts[params.get('demo')] || scripts[1]) for (let i = 0; i < n; i++) script.set(t + i, mask);
   game.masks = () => [script.get(game.state.tick + 1) || 0];
 }
 

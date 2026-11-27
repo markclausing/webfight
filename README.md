@@ -16,9 +16,11 @@ Dex fights training dummies on the wet kade so the fighting can be tuned until i
 feels right before anything else is built on it.
 
 In the sandbox: W A S D to walk (tap twice to run), J to attack (four in rhythm is
-the combo; forward on the third launches), K to jump. 1 adds a dummy, 2 makes them
-stand, walk or fight back, B shows the hitboxes, P pauses, N steps one frame, 8 9 0
-change the speed. A gamepad works too.
+the combo; forward on the third launches), K to jump. Walk into a dummy - along
+the street or in depth - to take hold of him: J knees, the third knee or a
+direction with J throws him into the others, K vaults over him. 1 adds a dummy,
+2 makes them stand, walk or fight back, B shows the hitboxes, P pauses, N steps
+one frame, 8 9 0 change the speed. A gamepad works too.
 
 ![A fight on a wet canal street at night: Oma Joke throwing a man over her shoulder, a cyclist ringing his bell straight through it, a punch landing with a KNAL!](docs/lookdev/fight.png)
 

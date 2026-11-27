@@ -18,7 +18,7 @@ import { BTN, ATTACK, JUMP } from '../constants.js';
 import { nextRandom } from '../util.js';
 import { STAGES } from './stages.js';
 import { KINDS } from './fighters.js';
-import { MOVES, LAND_LAG, AIR_ATTACK_LAG, isActive } from './moves.js';
+import { MOVES, LAND_LAG, AIR_ATTACK_LAG, THROW, isActive } from './moves.js';
 import { groundAt } from './terrain.js';
 import { GRAVITY, idiv, damp, clampI, sign, m } from './units.js';
 
@@ -32,6 +32,14 @@ const GETUP_INVULN = 30;
 const KO_TIME = 120;
 const JUGGLE_MAX = 3;
 const VIEW_MARGIN = m(0.5);
+/** Pushing into somebody this many frames takes hold of them. */
+const GRAB_PUSH = 5;
+/** How long a grip lasts before the one held wriggles free. */
+const GRAB_TIME = 110;
+/** Where the one held is: this far in front, at the same depth. */
+const HOLD = m(0.55);
+/** From how far a push in depth still counts as walking into somebody. */
+const GRAB_DZ = m(0.42);
 
 /** The input of seat n this tick, or nothing. */
 const maskOf = (masks, seat) => (seat >= 0 ? masks[seat] || 0 : 0);
@@ -124,8 +132,27 @@ function update(s, stage, f, mask) {
       f.vx = dirX * speed;
       f.vz = dirZ * k.depth;
       if (dirX) f.face = dirX;
+      // Walking into somebody - along the street or in depth - takes hold.
+      const e = f.team === 0 && !f.run ? pushingInto(s, f, dirX, dirZ) : null;
+      f.grabT = e ? f.grabT + 1 : 0;
+      if (e && f.grabT >= GRAB_PUSH) startGrab(s, f, e);
       break;
     }
+
+    case 'grab':
+      grip(s, f, wantA, wantJ, dirX);
+      break;
+
+    case 'grabbed':
+      // Held: the holder places us every tick. If the holder is gone, we are free.
+      if (!s.fighters.some((h) => h.id === f.heldBy && h.holding === f.id)) {
+        f.heldBy = 0;
+        f.act = 'hurt';
+        f.stun = 8;
+      }
+      f.vx = 0;
+      f.vz = 0;
+      break;
 
     case 'move': {
       const mv = MOVES[f.move];
@@ -138,7 +165,9 @@ function update(s, stage, f, mask) {
       } else {
         f.vx = 0;
       }
-      f.vz = 0;
+      // Depth assist: through the wind-up, drift towards the depth of whoever
+      // is in front - a blow that was nearly in line is in line.
+      f.vz = f.mt <= mv.startup ? f.assistVz : 0;
       // The next link of a chain: only after a hit, only from its frame on.
       if (mv.next && f.landed && f.mt >= mv.cancel && wantA) {
         f.bufA = -99;
@@ -195,6 +224,7 @@ function update(s, stage, f, mask) {
       f.vy -= GRAVITY;
       if (f.y + f.vy <= ground && f.vy < 0) {
         f.y = ground;
+        if (f.thrown) landThrown(s, f);
         // One bounce off the paving, then down.
         if (f.bounce && f.vy < -260) {
           f.vy = idiv(-f.vy * 35, 100);
@@ -238,7 +268,9 @@ function update(s, stage, f, mask) {
   f.x += f.vx;
   f.z += f.vz;
   f.y += f.act === 'jump' || f.act === 'airmove' || f.act === 'air' ? f.vy : 0;
-  if (f.act !== 'jump' && f.act !== 'airmove' && f.act !== 'air') {
+  // The holder carries the one held (and himself, over the top in a vault).
+  const carried = (f.act === 'grab' && f.move === 'vault') || f.act === 'grabbed';
+  if (f.act !== 'jump' && f.act !== 'airmove' && f.act !== 'air' && !carried) {
     const g = groundAt(stage, f.x, f.z, f.y);
     if (f.y > g) {
       // Walked off something: fall.
@@ -284,7 +316,233 @@ function startMove(s, f, name, chained = false) {
   if (!chained) f.chain = 0;
   if (MOVES[name].dash) f.vx = f.face * Math.max(Math.abs(f.vx), KINDS[f.kind].run);
   f.run = 0;
+  f.assistVz = depthAssist(s, f, MOVES[name]);
   s.events.push({ type: 'swing', id: f.id, move: name });
+}
+
+/**
+ * Who is in front and nearly in line: the velocity in depth that would bring
+ * us level with them by the end of the wind-up. At most 10 cm a frame.
+ */
+function depthAssist(s, f, mv) {
+  if (!mv.box || mv.box.fx1 <= 0) return 0;
+  let best = null;
+  let bestD = Infinity;
+  for (const e of s.fighters) {
+    if (e.team === f.team || e.ko || e.act === 'down') continue;
+    const dx = (e.x - f.x) * f.face;
+    if (dx < 0 || dx > mv.box.fx1 + m(0.35)) continue;
+    const dz = Math.abs(e.z - f.z);
+    if (dz > m(0.85) || dz <= m(0.05)) continue;
+    if (dx + dz < bestD) {
+      bestD = dx + dz;
+      best = e;
+    }
+  }
+  if (!best) return 0;
+  return clampI(idiv(best.z - f.z, Math.max(1, mv.startup)), -m(0.1), m(0.1));
+}
+
+// --- the grip (#12) -------------------------------------------------------------------------
+
+/** Is this fighter walking into an enemy it could take hold of? */
+function pushingInto(s, f, dirX, dirZ) {
+  if (!dirX && !dirZ) return null;
+  const k = KINDS[f.kind];
+  for (const e of s.fighters) {
+    if (e.team === f.team || e.ko || e.heldBy || e.y > 0) continue;
+    if (e.act !== 'stand' && e.act !== 'hurt' && e.act !== 'move') continue;
+    const dx = e.x - f.x;
+    const dz = e.z - f.z;
+    const reach = k.width + KINDS[e.kind].width + (k.grab || 0);
+    // Along the street: walking at them, roughly level in depth.
+    if (dirX && sign(dx) === dirX && Math.abs(dx) <= reach && Math.abs(dz) <= GRAB_DZ) return e;
+    // In depth: walking up or down the street into them, roughly level along it.
+    if (dirZ && sign(dz) === dirZ && Math.abs(dz) <= GRAB_DZ + m(0.08) && Math.abs(dx) <= reach + m(0.1)) return e;
+  }
+  return null;
+}
+
+function startGrab(s, f, e) {
+  f.act = 'grab';
+  f.t = 0;
+  f.move = '';
+  f.mt = 0;
+  f.grabT = 0;
+  f.knees = 0;
+  f.holding = e.id;
+  f.vx = 0;
+  f.vz = 0;
+  f.face = sign(e.x - f.x) || f.face;
+  e.act = 'grabbed';
+  e.t = 0;
+  e.move = '';
+  e.mt = 0;
+  e.heldBy = f.id;
+  e.face = -f.face;
+  e.vx = 0;
+  e.vz = 0;
+  s.events.push({ type: 'grab', id: f.id, v: e.id });
+}
+
+/** Holding on: knees, throws, the vault, and the one held breaking free. */
+function grip(s, f, wantA, wantJ, dirX) {
+  const e = s.fighters.find((x) => x.id === f.holding);
+  if (!e || e.heldBy !== f.id) {
+    release(f, null);
+    return;
+  }
+  f.vx = 0;
+  f.vz = 0;
+  if (f.move) {
+    const mv = MOVES[f.move];
+    f.mt++;
+    if (f.move === 'vault') {
+      // Over the top of him, to his other side, still holding on.
+      const p = Math.min(1, f.mt / mv.startup);
+      const from = f.vaultFrom;
+      f.x = from + idiv((e.x * 2 - from - from) * Math.round(p * 1000), 1000);
+      f.y = idiv(m(1.3) * Math.round(4 * p * (1 - p) * 1000), 1000);
+      if (f.mt >= mv.startup) {
+        f.y = 0;
+        f.face = -f.face;
+        e.face = -f.face;
+        f.move = '';
+        f.mt = 0;
+      }
+      return;
+    }
+    if (f.mt === mv.startup + 1) {
+      if (f.move === 'knee') kneeHit(s, f, e, mv);
+      else throwBody(s, f, e, f.move === 'backThrow' ? -f.face : f.face, mv);
+    } else if (f.mt <= mv.startup && f.move !== 'knee') {
+      // Heaved up: a little for a throw ahead, right over the head for one behind.
+      heave(f, e, f.mt / mv.startup, f.move === 'backThrow');
+      return;
+    }
+    if (f.mt >= mv.total) {
+      if (f.move === 'knee') {
+        f.move = '';
+        f.mt = 0;
+      } else {
+        toStand(f);
+      }
+    }
+    if (f.holding) place(f, e);
+    return;
+  }
+  place(f, e);
+  if (wantJ) {
+    f.bufJ = -99;
+    f.move = 'vault';
+    f.mt = 0;
+    f.vaultFrom = f.x;
+    s.events.push({ type: 'jump', id: f.id });
+    return;
+  }
+  if (wantA) {
+    f.bufA = -99;
+    const dir = f.bufDir || dirX;
+    if (dir === -f.face) f.move = 'backThrow';
+    else if (dir === f.face || f.knees >= 2) f.move = 'throw';
+    else {
+      f.move = 'knee';
+      f.knees++;
+    }
+    f.mt = 0;
+    s.events.push({ type: 'swing', id: f.id, move: f.move });
+    return;
+  }
+  if (f.t >= GRAB_TIME) {
+    // He wriggles free and shoves.
+    release(f, e);
+    f.act = 'hurt';
+    f.stun = 10;
+    f.vx = -f.face * m(0.012);
+  }
+}
+
+/** Keep the one held in front of us, at our depth. */
+function place(f, e) {
+  e.x = f.x + f.face * HOLD;
+  e.z = f.z;
+  e.y = 0;
+}
+
+/** Lift the one held, `p` of the way through the wind-up of a throw. */
+function heave(f, e, p, over) {
+  const k = Math.round(p * 1000);
+  e.z = f.z;
+  if (over) {
+    // Round in an arc over our head, from in front to behind (a parabola:
+    // no sines in the simulation).
+    e.x = f.x + f.face * idiv(HOLD * (1000 - 2 * k), 1000);
+    e.y = idiv(m(1.3) * idiv(4 * k * (1000 - k), 1000), 1000);
+  } else {
+    e.x = f.x + f.face * HOLD;
+    e.y = idiv(m(0.4) * k, 1000);
+  }
+}
+
+function release(f, e) {
+  f.holding = 0;
+  if (f.act === 'grab') toStand(f);
+  if (e) {
+    e.heldBy = 0;
+    if (e.act === 'grabbed') {
+      e.act = 'hurt';
+      e.stun = 6;
+    }
+  }
+}
+
+function kneeHit(s, f, e, mv) {
+  e.hp = Math.max(0, e.hp - mv.damage);
+  f.hitstop = mv.hitstop;
+  e.hitstop = mv.hitstop;
+  f.combo = s.tick - f.comboT <= 90 ? f.combo + 1 : 1;
+  f.comboT = s.tick;
+  s.events.push({
+    type: 'hit', a: f.id, v: e.id, move: 'knee', damage: mv.damage, power: 1, react: 'grabbed', ko: false,
+    combo: f.combo, x: e.x - f.face * KINDS[e.kind].width, y: f.y + m(0.95), z: e.z,
+  });
+  if (e.hp <= 0) throwBody(s, f, e, f.face, MOVES.throw);
+}
+
+/** Let go, hard: he flies, and whatever he flies into goes over too. */
+function throwBody(s, f, e, dir, mv) {
+  f.holding = 0;
+  e.heldBy = 0;
+  e.act = 'air';
+  e.t = 0;
+  e.thrown = true;
+  e.thrower = f.id;
+  e.victims = [];
+  e.bounce = true;
+  e.juggle = 1;
+  e.face = dir;
+  e.x = f.x + dir * HOLD;
+  e.y = Math.max(e.y, m(0.45));
+  e.vy = THROW.vy;
+  e.vx = dir * THROW.vx;
+  e.throwDamage = mv.damage;
+  s.events.push({ type: 'throw', id: f.id, v: e.id });
+}
+
+/** A thrown body meets the street: that is where the throw does its damage. */
+function landThrown(s, e) {
+  e.thrown = false;
+  e.hp = Math.max(0, e.hp - (e.throwDamage || 14));
+  if (e.hp <= 0) e.ko = true;
+  const thrower = s.fighters.find((x) => x.id === e.thrower);
+  if (thrower) {
+    thrower.combo = s.tick - thrower.comboT <= 120 ? thrower.combo + 1 : 1;
+    thrower.comboT = s.tick;
+  }
+  s.events.push({
+    type: 'hit', a: e.thrower, v: e.id, move: 'slam', damage: e.throwDamage || 14, power: 3, react: 'knockdown', ko: e.ko,
+    combo: thrower ? thrower.combo : 1, x: e.x, y: m(0.25), z: e.z,
+  });
 }
 
 function startJump(s, f, k, dirX, dirZ) {
@@ -302,6 +560,35 @@ function startJump(s, f, k, dirX, dirZ) {
 // --- hits ------------------------------------------------------------------------------
 
 function resolveHits(s) {
+  // A thrown body is a hitbox: it bowls over anybody of its own side in its way.
+  for (const b of s.fighters) {
+    if (!b.thrown || b.act !== 'air') continue;
+    const kb = KINDS[b.kind];
+    for (const v of s.fighters) {
+      if (v === b || v.team !== b.team || v.ko || v.invuln > 0 || v.heldBy) continue;
+      if (v.act === 'down' || v.act === 'getup' || b.victims.includes(v.id)) continue;
+      const kv = KINDS[v.kind];
+      if (Math.abs(b.z - v.z) > m(0.45)) continue;
+      if (Math.abs(b.x - v.x) > kb.width + kv.width) continue;
+      if (b.y > v.y + kv.height) continue;
+      b.victims.push(v.id);
+      v.hp = Math.max(0, v.hp - THROW.damage);
+      if (v.hp <= 0) v.ko = true;
+      v.hitstop = THROW.hitstop;
+      b.hitstop = 2;
+      const dir = sign(b.vx) || 1;
+      v.act = 'air';
+      v.t = 0;
+      v.vy = 380;
+      v.vx = dir * 260;
+      v.bounce = true;
+      v.move = '';
+      s.events.push({
+        type: 'hit', a: b.thrower, v: v.id, move: 'bowl', damage: THROW.damage, power: 2, react: 'knockdown', ko: v.ko,
+        combo: 0, x: v.x - dir * kv.width, y: b.y + m(0.6), z: v.z,
+      });
+    }
+  }
   for (const a of s.fighters) {
     if ((a.act !== 'move' && a.act !== 'airmove') || a.hitstop > 0) continue;
     const mv = MOVES[a.move];
@@ -331,6 +618,20 @@ function hit(s, a, v, mv) {
   v.hitstop = mv.hitstop;
   v.hp = Math.max(0, v.hp - mv.damage);
   const dir = sign(v.x - a.x) || a.face;
+  // Somebody holding on lets go when hit; somebody held stays held.
+  if (v.holding) release(v, s.fighters.find((x) => x.id === v.holding));
+  if (v.heldBy && v.hp > 0) {
+    s.events.push({
+      type: 'hit', a: a.id, v: v.id, move: mv.name, damage: mv.damage, power: mv.power, react: 'grabbed', ko: false,
+      combo: a.combo, x: v.x - dir * KINDS[v.kind].width, y: a.y + idiv(mv.box.y0 + mv.box.y1, 2), z: v.z,
+    });
+    return;
+  }
+  if (v.heldBy) {
+    const h = s.fighters.find((x) => x.id === v.heldBy);
+    if (h) release(h, null);
+    v.heldBy = 0;
+  }
   v.face = -dir;
   v.move = '';
   v.mt = 0;

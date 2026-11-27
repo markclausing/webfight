@@ -27,6 +27,7 @@ function specFor(f) {
 
 const AIRBORNE = new Set(['jump', 'airmove', 'air']);
 
+
 export class FighterView {
   constructor(kade, f) {
     this.id = f.id;
@@ -76,7 +77,9 @@ export class FighterView {
     if (pose.root) fig.bones.root.rotation.set(pose.root[0], pose.root[1], pose.root[2]);
     fig.bones.root.updateMatrixWorld(true);
     // Feet on the ground when on the ground; in the air the pose is the pose.
-    const grounded = !AIRBORNE.has(f.act) && f.act !== 'down' && f.act !== 'getup';
+    const vaulting = f.act === 'grab' && f.move === 'vault';
+    const heaved = f.act === 'grabbed' && f.y > 0;
+    const grounded = !AIRBORNE.has(f.act) && f.act !== 'down' && f.act !== 'getup' && !vaulting && !heaved;
     let sx = 0;
     if (f.hitstop > 0 && this.shake > 0) sx = Math.sin(time * 90) * this.shake;
     fig.place(this.pos.x + sx, this.pos.z, f.face, 0.35);

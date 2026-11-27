@@ -86,6 +86,10 @@ export class Game {
       this.sound.hit(ev.power, pan(ev.v));
     } else if (ev.type === 'swing') {
       this.sound.swing(MOVES[ev.move]?.power ?? 1, pan(ev.id));
+    } else if (ev.type === 'throw') {
+      this.sound.swing(3, pan(ev.id));
+    } else if (ev.type === 'grab') {
+      this.sound.thud(false, pan(ev.id));
     } else if (ev.type === 'land') {
       this.sound.thud(false, pan(ev.id));
     } else if (ev.type === 'down' || ev.type === 'bounce') {

@@ -22,6 +22,7 @@
  */
 
 import { MOVES } from '../game/moves.js';
+import { M } from '../game/units.js';
 import { POSES } from './poses.js';
 
 const G = POSES.stance;
@@ -91,18 +92,31 @@ export const MOVE_POSES = {
       jaw: [0.14, 0, 0],
     }),
   },
+  // In the air: the knee chambered, then the leg snapped out straight with the
+  // other tucked under, guard up - not arms everywhere.
   jumpKick: {
-    wind: on({ thighR: [-1.0, 0, 0], shinR: [1.8, 0, 0], thighL: [-0.8, 0, 0.1], shinL: [1.6, 0, 0], spine: [-0.1, 0, 0] }),
+    wind: on({
+      spine: [0.1, 0, 0], thighR: [-1.3, 0, 0.02], shinR: [2.05, 0, 0], footR: [0.3, 0, 0],
+      thighL: [-0.95, 0, 0.1], shinL: [1.85, 0, 0], footL: [0.2, 0, 0],
+    }),
     hit: on({
-      spine: [-0.2, -0.2, 0], hips: [0, -0.3, 0],
-      thighR: [-1.45, 0, 0], shinR: [0.08, 0, 0], footR: [0.45, 0, 0],
-      thighL: [-0.95, 0, 0.1], shinL: [1.9, 0, 0], footL: [0.3, 0, 0],
-      upperArmL: [-0.3, 0, 0.9], foreArmL: [-1.2, 0, 0], upperArmR: [0.3, 0, -0.9], foreArmR: [-1.0, 0, 0],
+      hips: [0, -0.15, 0], spine: [-0.12, -0.1, 0], chest: [0, 0, 0], neck: [0.05, 0.1, 0], head: [0.12, 0.1, 0],
+      thighR: [-1.52, 0, 0.02], shinR: [0.05, 0, 0], footR: [0.4, 0, 0],
+      thighL: [-1.15, 0, 0.1], shinL: [2.05, 0, 0], footL: [0.25, 0, 0],
+      upperArmL: [-1.05, 0, 0.3], foreArmL: [-1.9, 0, 0], handL: [0.2, 0, 0],
+      upperArmR: [0.45, 0, -0.45], foreArmR: [-0.9, 0, 0],
+      jaw: [0.14, 0, 0],
     }),
   },
   flyingKick: {
-    wind: on({ thighR: [-1.1, 0, 0], shinR: [1.9, 0, 0], thighL: [-0.9, 0, 0.1], shinL: [1.8, 0, 0], spine: [-0.15, 0, 0] }),
-    hit: POSES.flyingKick,
+    wind: on({ thighR: [-1.2, 0, 0], shinR: [2.0, 0, 0], thighL: [-0.95, 0, 0.1], shinL: [1.85, 0, 0], spine: [-0.1, 0, 0] }),
+    // The look-dev pose, without its lift: in the game the simulation says how high.
+    hit: {
+      ...POSES.flyingKick, lift: 0,
+      hips: [-0.15, -0.35, 0.05], spine: [-0.2, -0.15, 0],
+      upperArmL: [-0.95, 0, 0.5], foreArmL: [-1.6, 0, 0], handL: [0.2, 0, 0],
+      upperArmR: [0.6, 0, -0.5], foreArmR: [-0.8, 0, 0],
+    },
   },
   dive: {
     wind: on({ spine: [0.2, 0, 0], upperArmR: [-2.2, 0, -0.3], foreArmR: [-1.8, 0, 0], thighL: [-0.9, 0, 0], shinL: [1.6, 0, 0], thighR: [-0.9, 0, 0], shinR: [1.6, 0, 0] }),
@@ -123,14 +137,76 @@ export const MOVE_POSES = {
   },
 };
 
+/** Holding somebody by the collar, at arm's length. */
+const HOLDING = on({
+  spine: [0.18, 0, 0], chest: [0.05, 0, 0], neck: [0, 0, 0], head: [0.05, 0, 0],
+  upperArmL: [-1.3, 0, 0.16], foreArmL: [-0.55, 0, 0], handL: [0, 0, 0],
+  upperArmR: [-1.3, 0, -0.16], foreArmR: [-0.55, 0, 0], handR: [0, 0, 0],
+  thighL: [-0.35, 0, 0.08], shinL: [0.4, 0, 0], footL: [0, 0, 0],
+  thighR: [0.25, 0, -0.08], shinR: [0.35, 0, 0], footR: [-0.45, 0, 0],
+});
+const pull = { upperArmL: [-0.95, 0, 0.14], foreArmL: [-0.95, 0, 0], upperArmR: [-0.95, 0, -0.14], foreArmR: [-0.95, 0, 0] };
+
+export const GRIP_POSES = {
+  knee: {
+    wind: { ...HOLDING, spine: [0.08, 0, 0], thighR: [0.4, 0, -0.08], shinR: [0.5, 0, 0], footR: [-0.5, 0, 0] },
+    hit: {
+      ...HOLDING, ...pull, spine: [0.38, 0, 0], hips: [0.1, 0, 0],
+      thighR: [-1.7, 0, -0.04], shinR: [1.75, 0, 0], footR: [0.35, 0, 0], jaw: [0.14, 0, 0],
+    },
+  },
+  throw: {
+    wind: {
+      ...HOLDING, spine: [-0.28, 0, 0], chest: [-0.1, 0, 0],
+      upperArmL: [-2.25, 0, 0.22], foreArmL: [-0.6, 0, 0], upperArmR: [-2.25, 0, -0.22], foreArmR: [-0.6, 0, 0],
+      thighL: [-0.2, 0, 0.1], shinL: [0.5, 0, 0], thighR: [0.1, 0, -0.1], shinR: [0.6, 0, 0],
+    },
+    hit: {
+      ...HOLDING, spine: [0.6, 0, 0], chest: [0.2, 0, 0], head: [-0.2, 0, 0],
+      upperArmL: [-1.15, 0, 0.18], foreArmL: [-0.15, 0, 0], upperArmR: [-1.15, 0, -0.18], foreArmR: [-0.15, 0, 0],
+      thighL: [-0.85, 0, 0.1], shinL: [0.8, 0, 0], thighR: [0.6, 0, -0.1], shinR: [0.2, 0, 0], footR: [-0.6, 0, 0],
+      jaw: [0.18, 0, 0],
+    },
+  },
+  backThrow: {
+    wind: {
+      ...HOLDING, spine: [0.35, 0, 0], thighL: [-0.65, 0, 0.12], shinL: [1.1, 0, 0], thighR: [-0.35, 0, -0.12], shinR: [1.0, 0, 0],
+    },
+    hit: {
+      ...HOLDING, spine: [-0.75, 0, 0], chest: [-0.4, 0, 0], neck: [-0.3, 0, 0], head: [-0.4, 0, 0],
+      upperArmL: [-2.85, 0, 0.3], foreArmL: [-0.4, 0, 0], upperArmR: [-2.85, 0, -0.3], foreArmR: [-0.4, 0, 0],
+      thighL: [-0.25, 0, 0.1], shinL: [0.35, 0, 0], thighR: [0.05, 0, -0.1], shinR: [0.3, 0, 0], jaw: [0.2, 0, 0],
+    },
+  },
+  vault: {
+    wind: { ...HOLDING, ...pull, spine: [0.3, 0, 0], thighL: [-0.75, 0, 0.1], shinL: [1.35, 0, 0], footL: [-0.5, 0, 0], thighR: [-0.6, 0, -0.1], shinR: [1.3, 0, 0], footR: [-0.6, 0, 0] },
+    // Up and over: hands pressing down on his shoulders, knees tucked to the chest.
+    hit: {
+      ...HOLDING, spine: [0.3, 0, 0], chest: [0.15, 0, 0], neck: [-0.2, 0, 0], head: [-0.25, 0, 0],
+      upperArmL: [-0.15, 0, 0.35], foreArmL: [-0.1, 0, 0], handL: [-0.6, 0, 0],
+      upperArmR: [-0.15, 0, -0.35], foreArmR: [-0.1, 0, 0], handR: [-0.6, 0, 0],
+      thighL: [-1.75, 0, 0.2], shinL: [2.2, 0, 0], footL: [0.3, 0, 0], thighR: [-1.65, 0, -0.2], shinR: [2.2, 0, 0], footR: [0.3, 0, 0],
+    },
+  },
+};
+
 const BODY = {
+  holding: HOLDING,
+  grabbed: on({
+    spine: [0.22, 0, 0], chest: [0.1, 0, 0], neck: [0.1, 0, 0], head: [0.25, 0.2, 0],
+    upperArmL: [-0.4, 0, 0.25], foreArmL: [-0.6, 0, 0], upperArmR: [-0.3, 0, -0.25], foreArmR: [-0.7, 0, 0],
+    thighL: [-0.3, 0, 0.08], shinL: [0.55, 0, 0], footL: [-0.15, 0, 0], thighR: [0.1, 0, -0.08], shinR: [0.5, 0, 0], footR: [-0.5, 0, 0],
+    browL: [0, 0, -0.28], browR: [0, 0, 0.28], jaw: [0.2, 0, 0],
+  }),
+  // Compact in the air: knees up, guard kept.
   jumpUp: on({
-    thighL: [-0.95, 0, 0.12], shinL: [1.6, 0, 0], footL: [0.2, 0, 0], thighR: [-0.6, 0, -0.12], shinR: [1.3, 0, 0], footR: [0.2, 0, 0],
-    upperArmL: [-1.1, 0, 0.6], foreArmL: [-1.2, 0, 0], upperArmR: [-0.9, 0, -0.6], foreArmR: [-1.4, 0, 0], spine: [0.05, 0, 0],
+    spine: [0.12, 0, 0],
+    thighL: [-1.15, 0, 0.08], shinL: [1.75, 0, 0], footL: [0.2, 0, 0], thighR: [-0.55, 0, -0.08], shinR: [1.45, 0, 0], footR: [0.15, 0, 0],
   }),
   jumpDown: on({
-    thighL: [-0.45, 0, 0.12], shinL: [0.55, 0, 0], thighR: [-0.25, 0, -0.12], shinR: [0.5, 0, 0], footR: [0, 0, 0],
-    upperArmL: [-0.6, 0, 1.0], foreArmL: [-0.8, 0, 0], upperArmR: [-0.5, 0, -1.0], foreArmR: [-0.8, 0, 0],
+    spine: [0.06, 0, 0],
+    thighL: [-0.55, 0, 0.1], shinL: [0.7, 0, 0], footL: [0, 0, 0], thighR: [-0.2, 0, -0.1], shinR: [0.45, 0, 0], footR: [-0.1, 0, 0],
+    upperArmL: [-0.65, 0, 0.45], foreArmL: [-1.7, 0, 0], upperArmR: [-0.4, 0, -0.5], foreArmR: [-1.8, 0, 0],
   }),
   land: on({
     spine: [0.3, 0, 0], thighL: [-0.75, 0, 0.12], shinL: [1.25, 0, 0], footL: [-0.5, 0, 0],
@@ -183,14 +259,20 @@ export function blend(a, b, t) {
 /** An attack at frame `mt`, from its keyframes and the move's own timing. */
 export function attackPose(name, mt, sub = 0) {
   const mv = MOVES[name];
-  const kp = MOVE_POSES[name];
+  const kp = MOVE_POSES[name] || GRIP_POSES[name];
   if (!mv || !kp) return G;
+  const base = GRIP_POSES[name] ? HOLDING : G;
   const f = mt + sub;
-  const windAt = Math.max(1, mv.startup * 0.45);
-  if (f <= windAt) return blend(G, kp.wind, easeOut(f / windAt));
-  if (f <= mv.startup) return blend(kp.wind, kp.hit, easeIn((f - windAt) / Math.max(1, mv.startup - windAt)));
-  if (mv.air || f <= mv.startup + mv.active) return kp.hit;
-  return blend(kp.hit, G, easeInOut(Math.min(1, (f - mv.startup - mv.active) / Math.max(1, mv.recovery))));
+  // A throw gets a grip on him quickly and spends its wind-up heaving him up.
+  const heave = name === 'throw' || name === 'backThrow';
+  const windAt = Math.max(1, mv.startup * (heave ? 0.2 : 0.45));
+  if (f <= windAt) return blend(base, kp.wind, easeOut(f / windAt));
+  const toHit = (f - windAt) / Math.max(1, mv.startup - windAt);
+  if (f <= mv.startup) return blend(kp.wind, kp.hit, heave ? easeInOut(toHit) : easeIn(toHit));
+  if (f <= mv.startup + mv.active) return kp.hit;
+  // An air kick is pulled back in once it is spent, and the fall takes over.
+  if (mv.air) return blend(kp.hit, BODY.jumpDown, easeInOut(Math.min(1, (f - mv.startup - mv.active) / 8)));
+  return blend(kp.hit, base, easeInOut(Math.min(1, (f - mv.startup - mv.active) / Math.max(1, mv.recovery))));
 }
 
 /**
@@ -203,6 +285,27 @@ export function poseFor(f, v, time) {
     case 'move':
     case 'airmove':
       return attackPose(f.move, f.mt);
+    case 'grab': {
+      if (f.move !== 'vault') return f.move ? attackPose(f.move, f.mt) : BODY.holding;
+      // Crouch, up and over tucked, and land facing him.
+      const kp = GRIP_POSES.vault;
+      const p = f.mt / MOVES.vault.startup;
+      if (p < 0.2) return blend(HOLDING, kp.wind, easeOut(p / 0.2));
+      if (p < 0.4) return blend(kp.wind, kp.hit, easeInOut((p - 0.2) / 0.2));
+      if (p < 0.8) return kp.hit;
+      return blend(kp.hit, kp.wind, easeInOut((p - 0.8) / 0.2));
+    }
+    case 'grabbed': {
+      // Hunched in the grip; a knee doubles him over; heaved up for a throw,
+      // he goes over backwards.
+      const p = blend(BODY.grabbed, POSES.hitGut, Math.min(1, v.flash * 1.4));
+      const up = Math.min(1, f.y / (0.9 * M));
+      if (up <= 0) return p;
+      const q = blend(p, BODY.tumble, easeOut(up));
+      q.root = [-1.3 * up, 0, 0];
+      q.offset = [0, 0.6 * up, 0];
+      return q;
+    }
     case 'jump': {
       const up = Math.max(0, Math.min(1, (f.vy + 300) / 900));
       return blend(BODY.jumpDown, BODY.jumpUp, up);

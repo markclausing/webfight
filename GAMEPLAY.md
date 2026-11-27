@@ -43,7 +43,7 @@ Richting plus knop geeft variatie zonder meer knoppen:
 | rennen + A | **Dash-aanval**, gooit om. | Een groep openbreken. |
 | J, dan A | **Sprongtrap.** Met → erbij een vliegende trap die omgooit. | Van buiten het gedrang naar binnen. |
 | J, ↓ + A | **Duik/elleboog** op wie ligt. | Wie ligt is niet veilig. |
-| tegen een vijand aan lopen | **Greep.** | De greep is de ziel van een Final Fight-achtige. |
+| tegen een vijand aan lopen (ook op de diepte-as, van boven of onder) | **Greep.** | De greep is de ziel van een Final Fight-achtige. Op de diepte-as hoef je hem niet eerst op één lijn te krijgen. |
 | in greep: A | **Knie** (2×; de 3e wordt een worp). | |
 | in greep: richting + A | **Worp** die kant op. **Geworpen vijanden raken andere vijanden.** | Bowlen met handlangers. |
 | in greep: J | **Over hem heen springen**, achterlangs pakken. | Daarna kun je achterwaarts werpen of suplexen. |

@@ -30,7 +30,7 @@ function move(name, o) {
     startup: 4, active: 2, recovery: 10,
     damage: 4, hitstop: 4, power: 1,
     react: 'stun', stun: 18, push: m(0.15),
-    dz: m(0.35), lunge: 0, next: null, cancel: 99, forward: null,
+    dz: m(0.5), lunge: 0, next: null, cancel: 99, forward: null,
     air: false, dash: false, dive: false,
     ...o,
   };
@@ -86,17 +86,23 @@ export const MOVES = {
     react: 'knockdown', fly: { dist: 1.8, height: 0.45 }, box: [0.1, 0.9, 0.8, 1.6], dash: true,
   }),
   jumpKick: move('jumpKick', {
-    startup: 3, active: 999, recovery: 0, damage: 8, hitstop: 6, power: 1,
-    stun: 20, push: 0.4, box: [0.05, 0.75, 0.1, 1.0], air: true,
+    startup: 4, active: 12, recovery: 0, damage: 8, hitstop: 6, power: 1,
+    stun: 20, push: 0.4, box: [0.05, 0.8, 0.2, 1.1], dz: 0.45, air: true,
   }),
   flyingKick: move('flyingKick', {
-    startup: 3, active: 999, recovery: 0, damage: 9, hitstop: 7, power: 2,
-    react: 'knockdown', fly: { dist: 1.8, height: 0.45 }, box: [0.15, 0.95, 0.15, 1.0], air: true,
+    startup: 4, active: 16, recovery: 0, damage: 9, hitstop: 7, power: 2,
+    react: 'knockdown', fly: { dist: 1.8, height: 0.45 }, box: [0.15, 0.95, 0.2, 1.05], dz: 0.45, air: true,
   }),
   dive: move('dive', {
     startup: 4, active: 999, recovery: 0, damage: 8, hitstop: 6, power: 2,
-    react: 'knockdown', fly: { dist: 0.9, height: 0.3 }, box: [-0.05, 0.6, -0.3, 0.7], air: true, dive: true,
+    react: 'knockdown', fly: { dist: 0.9, height: 0.3 }, box: [-0.05, 0.6, -0.3, 0.7], dz: 0.45, air: true, dive: true,
   }),
+
+  // --- in the grip (#12): the knee, the throw, the vault ---------------------------------
+  knee: move('knee', { startup: 5, active: 1, recovery: 10, damage: 5, hitstop: 5, power: 1 }),
+  throw: move('throw', { startup: 9, active: 1, recovery: 16, damage: 14, hitstop: 0, power: 3 }),
+  backThrow: move('backThrow', { startup: 11, active: 1, recovery: 18, damage: 16, hitstop: 0, power: 3 }),
+  vault: move('vault', { startup: 16, active: 0, recovery: 2, damage: 0 }),
 
   // --- the training dummy: one slow swing with a long, readable wind-up -------------------
   swing: move('swing', {
@@ -104,6 +110,14 @@ export const MOVES = {
     stun: 20, push: 0.3, box: [0.1, 0.78, 1.1, 1.6], lunge: 0.1,
   }),
 };
+
+/** How far a thrown body flies, and how high, and what it does to whoever it hits. */
+export const THROW = (() => {
+  const h = m(0.6);
+  const vy = Math.round(Math.sqrt(2 * GRAVITY * h));
+  const ticks = (2 * vy) / GRAVITY;
+  return { vy, vx: Math.round(m(3.4) / ticks), damage: 8, hitstop: 6 };
+})();
 
 /** Frames of landing lag: after a plain jump, after an air attack. */
 export const LAND_LAG = 4;
