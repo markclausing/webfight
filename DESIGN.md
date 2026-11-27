@@ -400,15 +400,20 @@ Alles wordt in de browser gesynthetiseerd, zoals in de hele serie:
 
 ## 9. Mijlpalen
 
+Het werk staat als issues op GitHub, per mijlpaal; het overzicht is de
+[roadmap (#76)](https://github.com/markclausing/webfight/issues/76). De look is al
+gedaan, in de look-dev; wat overblijft:
+
 | | Wat | Klaar als |
 |---|---|---|
-| **M0** Fundament | Het loodgieterswerk overnemen: relay, worker, signal, transport, de ★-bestanden, highscores in de webtype-vorm, `vendor/three`, de importmap, een leeg menu. | `npm start` serveert een pagina, en `npm test` (net + shared + page) is groen. |
-| **M1** Het vechten | Eén held (Dex), Patsers en een Uitsmijter op een grijze vloer. Combo, greep, worp, sprong, special, hit-stop, neergaan en opstaan, aanvalsbeurten, `?debug=boxes`. | Het is leuk met grijze dozen. `test:sim` draait. |
-| **M2** De look | Scène 1 van het Museumplein: gevels, natte straat, regen, lantaarns, de post-keten. Dex met rig, keyframes, toon en omtrek. FX en onomatopee. | Een screenshot waar je van schrikt. 60 fps op high. |
-| **M3** Stage 1 | Alle vier de helden, lokaal 4 spelers met gamepads en instappen tijdens het spel, Fietsendief, Bolle Gijs, HUD, score, levens, drie letters, het lokale bord. | Stage 1 is van begin tot eind met vier man te spelen. |
-| **M4** Online | Lobby met heldenkeuze, `start`, `drop` op een afgesproken tick, computerspeler bij vertrek, de Worker live, het gedeelde bord, Discord. | `test:net` met vier clients is groen, en er is een echte run met vier browsers gespeeld. |
-| **M5** De nacht | Stages 2 tot 6, alle bazen, de bonus, de boot, de trein, de dageraad, het tableau aan het eind, muziek per stage. | Het spel is uit te spelen. |
-| **M6** Af | Telefoon en touch, kwaliteit afstemmen, screenshots, iconen, README, GitHub Pages. | De ▶ Play it-link werkt. |
+| **M0** Fundament | Relay, Worker, scorebord, tests, CI, de spelschil met een vaste 60 Hz-lus. | `npm test` is groen, en de spelschil rendert de kade vanuit de simulatie. |
+| **M1** Zandbak & vechtgevoel | De simulatie (rollback-klaar), Dex, treffers, grepen, juice en geluid, en een zandbak met tuning, debug en replays. | Vechten met oefenpoppen voelt lekker. Zie [GAMEPLAY.md](GAMEPLAY.md). |
+| **M2** Vijanden & de stad als wapen | Vijand-AI met aanzet en beurten, acht soorten handlangers, de gracht, fietsenrekken, wapens, de fietser, nat worden. | Een patser in de gracht gooien is het leukste wat je kunt doen. |
+| **M3** Verticale plak | Stage-scripts, camera, HUD, score, menu's, lokaal 2–4 spelers, co-op-moves, de kade van begin tot eind. | Twee minuten ervan zijn leuk, alleen en met z'n vieren. |
+| **M4** Online | Lobby, transport voor vier, vertrek op een afgesproken tick, desync-jacht, het gedeelde bord, de keuze rollback. | Vier browsers spelen samen zonder desync, en het voelt direct. |
+| **M5** Alle helden | Bram, Sanne en Oma Joke; gezichten en de laatste schilderslag. | Elke held voelt anders in je handen. |
+| **M6** De nacht | Zes stages, de bonus, de bazen, de nacht die verloopt, muziek, de levende stad, het verhaal. | Het spel is uit te spelen. |
+| **M7** Afwerking | Telefoon, prestatie, opties, balans, release. | De ▶ Play it-link start het spel. |
 
 ---
 
