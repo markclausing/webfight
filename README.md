@@ -74,6 +74,7 @@ library is three.js, in `vendor/`.
 | `R` `D` | rain on and off; the sky towards dawn |
 | `F` `M` `H` | figures, sound, the caption |
 
+`npm test` checks the shared files, the pages and the simulation.
 `node tools/shot.js out.png --q="view=wide"` photographs the scene in headless
 Chrome; that is where the pictures above come from.
 
@@ -81,7 +82,30 @@ Chrome; that is where the pictures above come from.
 
 The setting, the story, the characters and how the game is going to be built -
 lockstep netcode for four and a shared score board, the same plumbing as
-webracing - are in [DESIGN.md](DESIGN.md), in Dutch.
+webracing - are in [DESIGN.md](DESIGN.md); how it should play and feel is in
+[GAMEPLAY.md](GAMEPLAY.md). Both in Dutch.
+
+## Roadmap
+
+The look is done. Each milestone is a set of issues on GitHub; the whole list is
+[#76](https://github.com/markclausing/webfight/issues/76).
+
+| | Milestone | Done when |
+| --- | --- | --- |
+| ✓ | **Look-dev** - the canals at half past midnight | |
+| ◐ | [**M0 Foundation**](https://github.com/markclausing/webfight/milestone/1) - relay, Worker, score board, tests, CI, the game shell | `npm test` is green and the shell draws the kade from the simulation |
+| ◐ | [**M1 Sandbox & feel**](https://github.com/markclausing/webfight/milestone/2) - Dex, hits, holds, juice, sound, tuning, replays | fighting the dummies feels good |
+| | [**M2 Enemies & the city**](https://github.com/markclausing/webfight/milestone/3) - AI, eight kinds of henchman, the canal, bike racks, weapons, height | throwing a thug in the canal is the best thing you can do |
+| | [**M3 Vertical slice**](https://github.com/markclausing/webfight/milestone/4) - one stage start to finish, HUD, score, local co-op for two to four | two minutes of it are fun, alone and with four |
+| | [**M4 Online**](https://github.com/markclausing/webfight/milestone/5) - lobby, four over the net, the shared board, maybe rollback | four browsers play together without desync, and it feels direct |
+| | [**M5 All four**](https://github.com/markclausing/webfight/milestone/6) - Bram, Sanne and Oma Joke | each of them feels different in your hands |
+| | [**M6 The night**](https://github.com/markclausing/webfight/milestone/7) - six stages and their bosses, the bonus stage, music, the story | the game can be played through |
+| | [**M7 Release**](https://github.com/markclausing/webfight/milestone/8) - phone, performance, options, balance | the ▶ Play link starts the game |
+
+**Now:** M1. The simulation, moves, hits, holds and throws and the special are in
+the sandbox; the tuning panel, text replays, the rest of Dex's moves, the
+automatic fight tests and a play round are next. Of M0, the relay, the Worker,
+the score board and CI are still open.
 
 ## Licence
 
